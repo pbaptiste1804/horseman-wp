@@ -135,6 +135,12 @@
 
 	class HorsemanProduct extends HorsemanElement {
 		async connectedCallback() {
+			if ( this.querySelector( '[data-horseman-page]' ) ) {
+				// The server already drew the page in light DOM; show it and add behaviour.
+				this.shadowRoot.replaceChildren( document.createElement( 'slot' ) );
+				this.enhancePage();
+				return;
+			}
 			if ( ! this.connected ) { this.message( this.t.notConnected ); return; }
 			const id = this.getAttribute( 'product' );
 			if ( ! id ) { this.message( this.t.error ); return; }
@@ -143,6 +149,215 @@
 				this.render();
 			} catch {
 				this.message( this.t.error );
+			}
+		}
+
+		/* ---------- Server-rendered product page ---------- */
+
+		enhancePage() {
+			const page = this.querySelector( '[data-horseman-page]' );
+			const snapEl = page.querySelector( 'script[data-horseman-snapshot]' );
+			let data;
+			try { data = JSON.parse( snapEl.textContent ); } catch { return; }
+			this.data = data;
+
+			const form = page.querySelector( '[data-buy]' );
+			const fieldsets = [ ...form.querySelectorAll( '.hm-option' ) ];
+			const priceNow = page.querySelector( '[data-price-now]' );
+			const priceWas = page.querySelector( '[data-price-was]' );
+			const addBtn = form.querySelector( '[data-add]' );
+			const addLabel = form.querySelector( '[data-add-label]' );
+			const addPrice = form.querySelector( '[data-add-price]' );
+			const buyNow = form.querySelector( '[data-buynow]' );
+			const qty = form.querySelector( 'input[name="quantity"]' );
+			const note = form.querySelector( '[data-status]' );
+			const bar = page.querySelector( '[data-bar]' );
+			const barPrice = page.querySelector( '[data-bar-price]' );
+			const barAdd = page.querySelector( '[data-bar-add]' );
+			const L = form.dataset;
+
+			const money = ( v ) => ( v === null || v === undefined ) ? '' : this.money( v, data.currency );
+			const fromLabel = () => data.price_min === data.price_max ? money( data.price_min ) : ( L.labelFrom || 'From %s' ).replace( '%s', money( data.price_min ) );
+
+			const chosen = () => {
+				const out = {};
+				fieldsets.forEach( ( fs ) => {
+					const input = fs.querySelector( 'input:checked' );
+					if ( input ) { out[ fs.dataset.option ] = input.value; }
+				} );
+				return out;
+			};
+			const matches = ( v, sel ) => Object.entries( sel ).every( ( [ k, val ] ) => v.options[ k ] === val );
+			const current = () => {
+				if ( ! data.variants.length ) { return { id: data.id, price: data.base_price ?? data.price_min, in_stock: data.price_min !== null }; }
+				const sel = chosen();
+				if ( Object.keys( sel ).length < fieldsets.length ) { return null; }
+				return data.variants.find( ( v ) => matches( v, sel ) ) || false;
+			};
+
+			// Grey out values that cannot be bought with the other choices.
+			const markAvailability = () => {
+				const sel = chosen();
+				fieldsets.forEach( ( fs ) => {
+					const name = fs.dataset.option;
+					const others = { ...sel };
+					delete others[ name ];
+					fs.querySelectorAll( 'input' ).forEach( ( input ) => {
+						const ok = data.variants.some( ( v ) => v.in_stock && v.options[ name ] === input.value && matches( v, others ) );
+						input.closest( '.hm-pill' ).toggleAttribute( 'data-unavailable', data.variants.length > 0 && ! ok );
+					} );
+					const picked = fs.querySelector( 'input:checked' );
+					fs.querySelector( '[data-chosen]' ).textContent = picked ? picked.value : '';
+				} );
+			};
+
+			const setPrice = ( text ) => {
+				if ( priceNow.textContent === text ) { return; }
+				priceNow.textContent = text;
+				priceNow.classList.remove( 'is-changing' );
+				void priceNow.offsetWidth; // restart the tick animation
+				priceNow.classList.add( 'is-changing' );
+			};
+
+			const update = () => {
+				markAvailability();
+				const v = current();
+				let ready = false;
+				if ( v === null ) {
+					setPrice( fromLabel() );
+					addLabel.textContent = L.labelChoose;
+					addPrice.textContent = '';
+				} else if ( v === false ) {
+					setPrice( fromLabel() );
+					addLabel.textContent = L.labelUnavailable;
+					addPrice.textContent = '';
+				} else if ( ! v.in_stock ) {
+					setPrice( money( v.price ) || fromLabel() );
+					addLabel.textContent = L.labelSoldout;
+					addPrice.textContent = '';
+				} else {
+					const n = Math.max( 1, parseInt( qty.value, 10 ) || 1 );
+					setPrice( money( v.price ) );
+					addLabel.textContent = L.labelAdd;
+					addPrice.textContent = money( v.price * n );
+					ready = true;
+				}
+				priceWas.hidden = ! ( v && v.compare && v.compare > v.price );
+				priceWas.textContent = v && v.compare ? money( v.compare ) : '';
+				addBtn.disabled = ! ready;
+				buyNow.disabled = ! ready;
+				barPrice.textContent = priceNow.textContent;
+				barAdd.textContent = ready ? L.labelAdd : addLabel.textContent;
+				if ( v && Number.isInteger( v.image ) ) { this.showSlide( v.image, false ); }
+			};
+
+			fieldsets.forEach( ( fs ) => fs.addEventListener( 'change', () => { note.textContent = ''; update(); } ) );
+			form.querySelectorAll( '[data-step]' ).forEach( ( b ) => b.addEventListener( 'click', () => {
+				qty.value = String( Math.max( 1, ( parseInt( qty.value, 10 ) || 1 ) + Number( b.dataset.step ) ) );
+				update();
+			} ) );
+			qty.addEventListener( 'input', update );
+
+			const line = () => ( { variant: current().id, quantity: Math.max( 1, parseInt( qty.value, 10 ) || 1 ) } );
+			form.addEventListener( 'submit', async ( e ) => {
+				e.preventDefault();
+				if ( addBtn.disabled ) { return; }
+				if ( ! this.connected ) { note.textContent = this.t.notConnected; return; }
+				addBtn.disabled = true;
+				try {
+					const cartId = await this.ensureCart();
+					await this.api( `/carts/${ encodeURIComponent( cartId ) }/lines`, { method: 'POST', body: JSON.stringify( line() ) } );
+					cartStore.set( cartId );
+					note.textContent = this.t.added;
+				} catch {
+					note.textContent = this.t.error;
+				} finally {
+					update();
+				}
+			} );
+			buyNow.addEventListener( 'click', async () => {
+				if ( ! this.connected ) { note.textContent = this.t.notConnected; return; }
+				buyNow.disabled = true;
+				note.textContent = this.t.paying;
+				try {
+					await this.goToCheckout( { lines: [ line() ] } );
+				} catch {
+					note.textContent = this.t.error;
+					buyNow.disabled = false;
+				}
+			} );
+
+			// Phone buy bar: shows once the main button scrolls out of view.
+			if ( bar && 'IntersectionObserver' in window ) {
+				bar.hidden = false;
+				new IntersectionObserver( ( [ entry ] ) => {
+					bar.toggleAttribute( 'data-show', ! entry.isIntersecting && entry.boundingClientRect.top < 0 );
+				} ).observe( addBtn );
+				barAdd.addEventListener( 'click', () => {
+					if ( addBtn.disabled ) {
+						form.scrollIntoView( { behavior: matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth', block: 'center' } );
+						( fieldsets.find( ( fs ) => ! fs.querySelector( 'input:checked' ) ) || fieldsets[ 0 ] )?.querySelector( 'input' )?.focus( { preventScroll: true } );
+					} else {
+						form.requestSubmit();
+					}
+				} );
+			}
+
+			this.wireStage( page );
+			update();
+			this.refreshLive( update );
+		}
+
+		/* Photo track: native scroll snap, thumbnail buttons, status after settling. */
+		wireStage( page ) {
+			const track = page.querySelector( '.hm-stage__track' );
+			const thumbs = [ ...page.querySelectorAll( '.hm-thumb' ) ];
+			const status = page.querySelector( '[data-stage-status]' );
+			if ( ! track ) { return; }
+			this.track = track;
+			const slides = [ ...track.children ];
+			const active = () => Math.round( track.scrollLeft / Math.max( 1, track.clientWidth ) );
+			const sync = ( announce ) => {
+				const i = active();
+				thumbs.forEach( ( t, n ) => t.setAttribute( 'aria-current', String( n === i ) ) );
+				if ( announce && status && slides[ i ] ) { status.textContent = slides[ i ].getAttribute( 'aria-label' ); }
+			};
+			thumbs.forEach( ( t ) => t.addEventListener( 'click', () => this.showSlide( Number( t.dataset.go ), true ) ) );
+			if ( 'onscrollend' in window ) {
+				track.addEventListener( 'scrollend', () => sync( true ) );
+			} else {
+				let timer;
+				track.addEventListener( 'scroll', () => { clearTimeout( timer ); timer = setTimeout( () => sync( true ), 120 ); } );
+			}
+			sync( false );
+		}
+
+		showSlide( index, fromUser ) {
+			const track = this.track;
+			if ( ! track || ! track.children[ index ] ) { return; }
+			const left = index * track.clientWidth;
+			if ( Math.abs( track.scrollLeft - left ) < 2 ) { return; }
+			track.scrollTo( { left, behavior: matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
+			if ( fromUser ) { track.focus( { preventScroll: true } ); }
+		}
+
+		/* When connected, replace synced prices and stock with live values. */
+		async refreshLive( update ) {
+			if ( ! this.connected || ! this.data.id ) { return; }
+			try {
+				const live = await this.api( `/products/${ encodeURIComponent( this.data.id ) }` );
+				const byId = new Map( ( live.variants || [] ).map( ( v ) => [ String( v.id ), v ] ) );
+				this.data.variants.forEach( ( v ) => {
+					const l = byId.get( v.id );
+					if ( l ) {
+						v.price = l.price;
+						v.compare = l.compare_at_price || null;
+						v.in_stock = l.in_stock !== false;
+					}
+				} );
+				update();
+			} catch {
+				// Keep the synced snapshot; checkout re-prices on the server anyway.
 			}
 		}
 

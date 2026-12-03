@@ -27,7 +27,8 @@ final class Products {
 		add_filter( 'the_content', array( __CLASS__, 'append_block' ) );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
-		add_action( 'admin_head-edit.php', array( __CLASS__, 'column_styles' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'admin_assets' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'summary' ) );
 	}
 
 	public static function columns( array $columns ): array {
@@ -50,14 +51,42 @@ final class Products {
 		$listing = is_array( $listing ) ? $listing : array();
 		switch ( $column ) {
 			case 'horseman_image':
-				echo get_the_post_thumbnail( $post_id, array( 48, 48 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				$tint  = Product_View::tint( $post_id );
+				$style = $tint ? sprintf( '--horseman-stage:%s;--horseman-ink:%s', $tint['stage'], $tint['ink'] ) : '';
+				printf(
+					'<a class="hm-card-stage" href="%s" style="%s" tabindex="-1" aria-hidden="true"><span class="hm-card-word">%s</span>%s</a>',
+					esc_url( get_permalink( $post_id ) ),
+					esc_attr( $style ),
+					esc_html( get_the_title( $post_id ) ),
+					get_the_post_thumbnail( $post_id, 'medium', array( 'alt' => '' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				);
 				break;
 			case 'horseman_price':
 				echo esc_html( self::price_range( $listing ) );
 				break;
 			case 'horseman_variants':
 				$count = (int) ( $listing['variant_count'] ?? 0 );
-				echo $count ? esc_html( number_format_i18n( $count ) ) : '&mdash;';
+				$snap  = get_post_meta( $post_id, Product_View::SNAPSHOT_META, true );
+				$chips = array();
+				foreach ( (array) ( is_array( $snap ) ? ( $snap['options'] ?? array() ) : array() ) as $o ) {
+					$n = count( (array) ( $o['values'] ?? array() ) );
+					if ( $n ) {
+						/* translators: 1: number of choices, 2: option name, for example 10 Length */
+						$chips[] = sprintf( __( '%1$s %2$s', 'horseman' ), number_format_i18n( $n ), $o['name'] );
+					}
+				}
+				if ( $count ) {
+					/* translators: %s: number of variations */
+					$chips[] = sprintf( _n( '%s variation', '%s variations', $count, 'horseman' ), number_format_i18n( $count ) );
+				}
+				if ( ! $chips ) {
+					$chips[] = __( 'Single item', 'horseman' );
+				}
+				echo '<ul class="hm-chips">';
+				foreach ( $chips as $chip ) {
+					echo '<li>' . esc_html( $chip ) . '</li>';
+				}
+				echo '</ul>';
 				break;
 		}
 	}
@@ -76,11 +105,54 @@ final class Products {
 		return $min === $max ? $fmt( $min ) : $fmt( $min ) . ' – ' . $fmt( $max );
 	}
 
-	public static function column_styles(): void {
-		if ( self::POST_TYPE !== get_current_screen()->post_type ) {
+	private static function is_list_screen(): bool {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		return $screen && 'edit' === $screen->base && self::POST_TYPE === $screen->post_type;
+	}
+
+	public static function admin_assets(): void {
+		if ( self::is_list_screen() ) {
+			wp_enqueue_style( 'horseman-admin-products', HORSEMAN_URL . 'assets/css/admin-products.css', array(), HORSEMAN_VERSION );
+		}
+	}
+
+	/** One line above the grid: how big the catalog is and where it is managed. */
+	public static function summary(): void {
+		if ( ! self::is_list_screen() ) {
 			return;
 		}
-		echo '<style>.column-horseman_image{width:56px}.column-horseman_image img{width:48px;height:48px;object-fit:cover;border-radius:4px}.column-horseman_price{width:14em}.column-horseman_variants{width:8em}</style>';
+		$ids      = get_posts(
+			array(
+				'post_type'      => self::POST_TYPE,
+				'post_status'    => array( 'publish', 'draft', 'pending', 'private' ),
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			)
+		);
+		$variants = 0;
+		$low      = null;
+		$high     = null;
+		foreach ( $ids as $id ) {
+			$l         = get_post_meta( $id, self::LISTING_META, true );
+			$l         = is_array( $l ) ? $l : array();
+			$variants += (int) ( $l['variant_count'] ?? 0 );
+			if ( isset( $l['price_min'] ) && '' !== $l['price_min'] ) {
+				$low  = null === $low ? (int) $l['price_min'] : min( $low, (int) $l['price_min'] );
+				$high = null === $high ? (int) $l['price_max'] : max( $high, (int) $l['price_max'] );
+			}
+		}
+		?>
+		<div class="hm-summary-strip">
+			<dl>
+				<div><dt><?php esc_html_e( 'Products', 'horseman' ); ?></dt><dd><?php echo esc_html( number_format_i18n( count( $ids ) ) ); ?></dd></div>
+				<div><dt><?php esc_html_e( 'Variations', 'horseman' ); ?></dt><dd><?php echo esc_html( number_format_i18n( $variants ) ); ?></dd></div>
+				<?php if ( null !== $low ) : ?>
+					<div><dt><?php esc_html_e( 'Prices', 'horseman' ); ?></dt><dd><?php echo esc_html( self::price_range( array( 'price_min' => $low, 'price_max' => $high ) ) ); ?></dd></div>
+				<?php endif; ?>
+			</dl>
+			<p><?php esc_html_e( 'Products, prices and stock are managed in Horseman and kept in sync here.', 'horseman' ); ?></p>
+		</div>
+		<?php
 	}
 
 	public static function register_post_type(): void {

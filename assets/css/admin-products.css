@@ -1,0 +1,273 @@
+/* Horseman products list in wp-admin: the standard list table, restyled as
+ * a grid of product cards. Every WordPress feature (bulk select, row
+ * actions, sorting, search, paging) keeps working; only the look changes. */
+
+@font-face {
+	font-family: "Horseman Display";
+	src: url("../fonts/instrument-serif-400.woff2") format("woff2");
+	font-weight: 400;
+	font-display: swap;
+}
+
+.post-type-horseman_product {
+	--hm-display: "Horseman Display", ui-serif, Georgia, serif;
+	--hm-card: #fff;
+	--hm-line: rgb(0 0 0 / 0.08);
+	--hm-muted: #646970;
+	--hm-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.post-type-horseman_product .wrap > h1.wp-heading-inline {
+	font-family: var(--hm-display);
+	font-size: 2.75rem;
+	font-weight: 400;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+}
+
+/* ---------- Summary strip ---------- */
+
+.hm-summary-strip {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem 2rem;
+	margin: 1rem 0 1.25rem;
+	padding: 1.25rem 1.5rem;
+	border-radius: 18px;
+	background: linear-gradient(120deg, hsl(32 38% 93%), hsl(20 30% 96%));
+}
+.hm-summary-strip dl {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2.5rem;
+	margin: 0;
+}
+.hm-summary-strip dt {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--hm-muted);
+}
+.hm-summary-strip dd {
+	margin: 0.15rem 0 0;
+	font-family: var(--hm-display);
+	font-size: 2rem;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+.hm-summary-strip p {
+	max-inline-size: 30rem;
+	margin: 0;
+	color: var(--hm-muted);
+}
+
+/* ---------- Grid ---------- */
+
+.post-type-horseman_product .wp-list-table {
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+/* Header row becomes a slim toolbar: select all, then the sort links. */
+.post-type-horseman_product .wp-list-table thead tr,
+.post-type-horseman_product .wp-list-table tfoot tr {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	padding: 0.25rem 0.5rem;
+}
+.post-type-horseman_product .wp-list-table thead th,
+.post-type-horseman_product .wp-list-table thead td,
+.post-type-horseman_product .wp-list-table tfoot th,
+.post-type-horseman_product .wp-list-table tfoot td {
+	inline-size: auto !important;
+	border: 0;
+	padding: 0;
+}
+.post-type-horseman_product .wp-list-table :is(thead, tfoot) :is(.column-horseman_image, .column-horseman_price, .column-horseman_variants) {
+	display: none;
+}
+.post-type-horseman_product .wp-list-table tfoot {
+	display: none;
+}
+
+.post-type-horseman_product .wp-list-table tbody {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+	gap: 1.25rem;
+	padding-block: 0.75rem;
+}
+
+.post-type-horseman_product .wp-list-table tbody tr:not(.inline-edit-row):not(.no-items) {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	border-radius: 20px;
+	background: var(--hm-card);
+	box-shadow: 0 1px 0 var(--hm-line), 0 0.75rem 2rem -1.25rem rgb(0 0 0 / 0.25);
+	overflow: hidden;
+	transition: transform 0.35s var(--hm-ease), box-shadow 0.35s var(--hm-ease);
+}
+.post-type-horseman_product .wp-list-table tbody tr:not(.inline-edit-row):not(.no-items):hover,
+.post-type-horseman_product .wp-list-table tbody tr:not(.inline-edit-row):not(.no-items):focus-within {
+	transform: translateY(-3px);
+	box-shadow: 0 1px 0 var(--hm-line), 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.35);
+}
+.post-type-horseman_product .wp-list-table tbody tr.inline-edit-row,
+.post-type-horseman_product .wp-list-table tbody tr.no-items {
+	grid-column: 1 / -1;
+}
+
+.post-type-horseman_product .wp-list-table tbody tr:not(.inline-edit-row):not(.no-items) > * {
+	display: block !important;
+	inline-size: auto !important;
+	border: 0;
+	padding: 0 1.125rem;
+	background: none;
+	box-shadow: none;
+}
+.post-type-horseman_product .wp-list-table tbody tr > *::before {
+	display: none !important;
+}
+.post-type-horseman_product .wp-list-table .toggle-row {
+	display: none;
+}
+
+/* Checkbox floats on the photo. */
+.post-type-horseman_product .wp-list-table tbody th.check-column {
+	position: absolute;
+	z-index: 3;
+	inset-block-start: 0.75rem;
+	inset-inline-start: 0.75rem;
+	padding: 0.35rem !important;
+	border-radius: 999px;
+	background: rgb(255 255 255 / 0.8);
+	backdrop-filter: blur(8px);
+}
+.post-type-horseman_product .wp-list-table tbody th.check-column input {
+	margin: 0;
+}
+
+/* Photo stage */
+.post-type-horseman_product .wp-list-table td.column-horseman_image {
+	order: -1;
+	padding: 0 !important;
+}
+.hm-card-stage {
+	position: relative;
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	background: var(--horseman-stage, hsl(32 38% 92%));
+	overflow: hidden;
+	isolation: isolate;
+	text-decoration: none;
+}
+.hm-card-stage > * {
+	grid-area: 1 / 1;
+}
+.hm-card-word {
+	z-index: 0;
+	padding-inline: 0.5rem;
+	font-family: var(--hm-display);
+	font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+	line-height: 0.85;
+	letter-spacing: -0.03em;
+	text-align: center;
+	overflow-wrap: anywhere;
+	color: color-mix(in srgb, var(--horseman-ink, hsl(28 30% 16%)) 12%, transparent);
+	transition: letter-spacing 0.6s var(--hm-ease), color 0.6s;
+}
+.hm-card-stage img {
+	z-index: 1;
+	inline-size: 72%;
+	block-size: 72%;
+	object-fit: contain;
+	mix-blend-mode: multiply;
+	filter: drop-shadow(0 1.25rem 1rem rgb(0 0 0 / 0.12));
+	transition: transform 0.6s var(--hm-ease);
+}
+.post-type-horseman_product tr:hover .hm-card-stage img {
+	transform: scale(1.05) translateY(-2px);
+}
+.post-type-horseman_product tr:hover .hm-card-word {
+	letter-spacing: 0;
+	color: color-mix(in srgb, var(--horseman-ink, hsl(28 30% 16%)) 20%, transparent);
+}
+
+/* Title */
+.post-type-horseman_product .wp-list-table td.column-title,
+.post-type-horseman_product .wp-list-table td.column-primary {
+	padding-block: 1rem 0 !important;
+}
+.post-type-horseman_product .wp-list-table .column-title strong {
+	margin: 0;
+	font-size: 1rem;
+}
+.post-type-horseman_product .wp-list-table .column-title .row-title {
+	font-family: var(--hm-display);
+	font-size: 1.75rem;
+	font-weight: 400;
+	line-height: 1.05;
+	letter-spacing: -0.01em;
+	color: #1d2327;
+}
+.post-type-horseman_product .wp-list-table .column-title .row-title:hover {
+	color: #2271b1;
+}
+.post-type-horseman_product .wp-list-table .row-actions {
+	position: static;
+	padding-block-start: 0.25rem;
+}
+
+/* Price */
+.post-type-horseman_product .wp-list-table td.column-horseman_price {
+	padding-block-start: 0.35rem !important;
+	font-size: 15px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: #1d2327;
+}
+
+/* Option chips */
+.hm-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.hm-chips li {
+	margin: 0;
+	padding: 0.2rem 0.65rem;
+	border-radius: 999px;
+	background: #f3f1ee;
+	font-size: 12px;
+	color: #3c434a;
+}
+.hm-chips li:last-child:not(:first-child) {
+	background: none;
+	box-shadow: inset 0 0 0 1px var(--hm-line);
+	color: var(--hm-muted);
+}
+
+/* Date sits at the bottom edge of the card. */
+.post-type-horseman_product .wp-list-table td.column-date {
+	margin-block-start: auto;
+	padding-block: 1rem !important;
+	font-size: 12px;
+	color: var(--hm-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.post-type-horseman_product .wp-list-table tbody tr,
+	.hm-card-stage img,
+	.hm-card-word {
+		transition: none !important;
+	}
+}

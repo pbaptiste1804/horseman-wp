@@ -35,6 +35,7 @@ final class Blocks {
 		);
 		wp_set_script_translations( 'horseman-blocks-editor', 'horseman', HORSEMAN_DIR . 'languages' );
 		wp_register_style( 'horseman-blocks', HORSEMAN_URL . 'assets/css/blocks.css', array(), HORSEMAN_VERSION );
+		wp_register_style( 'horseman-product-page', HORSEMAN_URL . 'assets/css/product-page.css', array( 'horseman-blocks' ), HORSEMAN_VERSION );
 
 		foreach ( array( 'product', 'cart', 'checkout' ) as $name ) {
 			register_block_type( HORSEMAN_DIR . 'blocks/' . $name );

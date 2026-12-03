@@ -1,0 +1,253 @@
+<?php
+/**
+ * Everything the product page needs, assembled on the server so the page is
+ * complete before any JavaScript runs: gallery, options, variant prices from
+ * the last sync, and a colour tint taken from the main photo.
+ *
+ * Also gives block themes a dedicated product template, so a product page
+ * never shows blog parts such as "Written by" or "More posts".
+ */
+
+namespace Horseman;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Product_View {
+
+	/** Display snapshot written by sync: options, variants, gallery. */
+	const SNAPSHOT_META = '_horseman_snapshot';
+
+	/** Cached stage colours, keyed by the photo they came from. */
+	const TINT_META = '_horseman_tint';
+
+	public static function init(): void {
+		add_action( 'init', array( __CLASS__, 'register_templates' ), 20 );
+	}
+
+	/**
+	 * Block themes (WordPress 6.7+) get a product template made of the
+	 * theme's own header and footer around the product block.
+	 */
+	public static function register_templates(): void {
+		if ( ! function_exists( 'register_block_template' ) ) {
+			return;
+		}
+		register_block_template(
+			'horseman//single-horseman_product',
+			array(
+				'title'       => __( 'Horseman product', 'horseman' ),
+				'description' => __( 'Product page for Horseman products.', 'horseman' ),
+				'post_types'  => array( Products::POST_TYPE ),
+				'content'     => '<!-- wp:template-part {"slug":"header"} /-->'
+					. '<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} --><main class="wp-block-group">'
+					. '<!-- wp:horseman/product {"layout":"page","align":"wide"} /-->'
+					. '</main><!-- /wp:group -->'
+					. '<!-- wp:template-part {"slug":"footer"} /-->',
+			)
+		);
+	}
+
+	/**
+	 * Data for one product post, in the shape render.php and the embed use.
+	 *
+	 * @return array|null Null when the post is not a Horseman product.
+	 */
+	public static function data( int $post_id ): ?array {
+		$post = get_post( $post_id );
+		if ( ! $post || Products::POST_TYPE !== $post->post_type ) {
+			return null;
+		}
+		$snap = get_post_meta( $post_id, self::SNAPSHOT_META, true );
+		$snap = is_array( $snap ) ? $snap : array();
+
+		$currency = strtoupper( (string) ( $snap['currency'] ?? 'USD' ) );
+		$options  = array();
+		foreach ( (array) ( $snap['options'] ?? array() ) as $option ) {
+			$values = array_values( array_filter( array_map( 'strval', (array) ( $option['values'] ?? array() ) ), 'strlen' ) );
+			if ( ! empty( $option['name'] ) && $values ) {
+				$options[] = array(
+					'name'   => (string) $option['name'],
+					'values' => $values,
+				);
+			}
+		}
+
+		// Gallery: main photo, extra photos, then any photo used only by a variant.
+		$image_ids = array_merge(
+			array( (int) get_post_thumbnail_id( $post_id ) ),
+			array_map( 'intval', (array) ( $snap['gallery'] ?? array() ) ),
+			array_map( static fn( $v ) => (int) ( $v['image'] ?? 0 ), (array) ( $snap['variants'] ?? array() ) )
+		);
+		$image_ids = array_values( array_unique( array_filter( $image_ids ) ) );
+		$images    = array();
+		foreach ( $image_ids as $id ) {
+			$src = wp_get_attachment_image_url( $id, 'large' );
+			if ( ! $src ) {
+				continue;
+			}
+			$alt      = trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) );
+			$images[] = array(
+				'id'     => $id,
+				'src'    => $src,
+				'srcset' => (string) wp_get_attachment_image_srcset( $id, 'large' ),
+				'thumb'  => (string) wp_get_attachment_image_url( $id, 'thumbnail' ),
+				'alt'    => '' !== $alt ? $alt : get_the_title( $post_id ),
+			);
+		}
+		$index_of = array_flip( array_column( $images, 'id' ) );
+
+		$variants = array();
+		foreach ( (array) ( $snap['variants'] ?? array() ) as $v ) {
+			$price      = isset( $v['price'] ) && '' !== $v['price'] && null !== $v['price'] ? (int) $v['price'] : null;
+			$variants[] = array(
+				'id'       => (string) ( $v['id'] ?? '' ),
+				'options'  => array_map( 'strval', (array) ( $v['options'] ?? array() ) ),
+				'price'    => $price,
+				'compare'  => ! empty( $v['compare_at_price'] ) ? (int) $v['compare_at_price'] : null,
+				'in_stock' => null !== $price && false !== ( $v['in_stock'] ?? true ),
+				'image'    => isset( $index_of[ (int) ( $v['image'] ?? 0 ) ] ) ? $index_of[ (int) $v['image'] ] : null,
+			);
+		}
+
+		$prices = array_filter( array_column( $variants, 'price' ), static fn( $p ) => null !== $p );
+		if ( ! $prices && isset( $snap['price'] ) && '' !== $snap['price'] ) {
+			$prices = array( (int) $snap['price'] );
+		}
+
+		return array(
+			'id'         => (string) get_post_meta( $post_id, Products::ID_META, true ),
+			'name'       => get_the_title( $post_id ),
+			'summary'    => (string) $post->post_excerpt,
+			'collection' => (string) ( $snap['collection'] ?? '' ),
+			'currency'   => $currency,
+			'price_min'  => $prices ? min( $prices ) : null,
+			'price_max'  => $prices ? max( $prices ) : null,
+			'base_price' => isset( $snap['price'] ) && '' !== $snap['price'] ? (int) $snap['price'] : null,
+			'options'    => $options,
+			'variants'   => $variants,
+			'images'     => $images,
+			'tint'       => self::tint( $post_id ),
+		);
+	}
+
+	/** Format minor units for display. The browser re-formats with Intl. */
+	public static function money( ?int $minor, string $currency ): string {
+		if ( null === $minor ) {
+			return '';
+		}
+		$amount  = number_format_i18n( $minor / 100, 0 === $minor % 100 ? 0 : 2 );
+		$symbols = array(
+			'USD' => '$',
+			'EUR' => '€',
+			'GBP' => '£',
+			'NGN' => '₦',
+			'GHS' => 'GH₵',
+			'KES' => 'KSh ',
+			'ZAR' => 'R',
+		);
+		return isset( $symbols[ $currency ] ) ? $symbols[ $currency ] . $amount : $amount . ' ' . $currency;
+	}
+
+	public static function price_label( array $data ): string {
+		if ( null === $data['price_min'] ) {
+			return '';
+		}
+		$min = self::money( $data['price_min'], $data['currency'] );
+		if ( $data['price_min'] === $data['price_max'] ) {
+			return $min;
+		}
+		/* translators: %s: lowest price, for example $80 */
+		return sprintf( __( 'From %s', 'horseman' ), $min );
+	}
+
+	/**
+	 * Stage colours from the main photo: a light wash and a deep ink of the
+	 * same hue. Near-grey photos (black hair on white, for example) get the
+	 * warm default instead of a dull grey.
+	 *
+	 * @return array{stage:string,ink:string}|array{}
+	 */
+	public static function tint( int $post_id ): array {
+		$thumb = (int) get_post_thumbnail_id( $post_id );
+		if ( ! $thumb ) {
+			return array();
+		}
+		$cached = get_post_meta( $post_id, self::TINT_META, true );
+		if ( is_array( $cached ) && ( $cached['from'] ?? 0 ) === $thumb ) {
+			return array_intersect_key( $cached, array_flip( array( 'stage', 'ink' ) ) );
+		}
+		$tint = self::sample( $thumb );
+		update_post_meta( $post_id, self::TINT_META, $tint + array( 'from' => $thumb ) );
+		return $tint;
+	}
+
+	private static function sample( int $attachment_id ): array {
+		$file = get_attached_file( $attachment_id );
+		if ( ! $file || ! is_readable( $file ) || ! function_exists( 'imagecreatefromstring' ) ) {
+			return array();
+		}
+		$src = @imagecreatefromstring( (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( ! $src ) {
+			return array();
+		}
+		$n     = 24;
+		$small = imagecreatetruecolor( $n, $n );
+		imagecopyresampled( $small, $src, 0, 0, 0, 0, $n, $n, imagesx( $src ), imagesy( $src ) );
+		$r = 0;
+		$g = 0;
+		$b = 0;
+		$w = 0;
+		for ( $x = 0; $x < $n; $x++ ) {
+			for ( $y = 0; $y < $n; $y++ ) {
+				$c  = imagecolorat( $small, $x, $y );
+				$cr = ( $c >> 16 ) & 255;
+				$cg = ( $c >> 8 ) & 255;
+				$cb = $c & 255;
+				$hi = max( $cr, $cg, $cb );
+				$lo = min( $cr, $cg, $cb );
+				if ( $lo > 232 ) {
+					continue; // White studio background.
+				}
+				$weight = 1 + ( $hi - $lo ); // Favour coloured pixels.
+				$r     += $cr * $weight;
+				$g     += $cg * $weight;
+				$b     += $cb * $weight;
+				$w     += $weight;
+			}
+		}
+		if ( ! $w ) {
+			return array();
+		}
+		list( $h, $s ) = self::hsl( $r / $w, $g / $w, $b / $w );
+		if ( $s < 0.14 ) {
+			return array();
+		}
+		$s = min( $s, 0.55 );
+		return array(
+			'stage' => sprintf( 'hsl(%d %d%% 93%%)', $h, round( $s * 70 ) ),
+			'ink'   => sprintf( 'hsl(%d %d%% 20%%)', $h, round( $s * 100 ) ),
+		);
+	}
+
+	private static function hsl( float $r, float $g, float $b ): array {
+		$r  /= 255;
+		$g  /= 255;
+		$b  /= 255;
+		$max = max( $r, $g, $b );
+		$min = min( $r, $g, $b );
+		$l   = ( $max + $min ) / 2;
+		$d   = $max - $min;
+		if ( 0.0 === $d ) {
+			return array( 0, 0.0 );
+		}
+		$s = $d / ( 1 - abs( 2 * $l - 1 ) );
+		if ( $max === $r ) {
+			$h = 60 * fmod( ( $g - $b ) / $d, 6 );
+		} elseif ( $max === $g ) {
+			$h = 60 * ( ( $b - $r ) / $d + 2 );
+		} else {
+			$h = 60 * ( ( $r - $g ) / $d + 4 );
+		}
+		return array( (int) round( $h < 0 ? $h + 360 : $h ), $s );
+	}
+}

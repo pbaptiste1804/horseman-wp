@@ -57,6 +57,42 @@ final class Sync {
 		return true;
 	}
 
+	/**
+	 * Display copy of options and variants for the server-rendered product
+	 * page. Prices here are for showing only; carts and checkout always
+	 * re-price on Horseman.
+	 */
+	private static function snapshot( array $product ): array {
+		$options = array();
+		foreach ( (array) ( $product['options'] ?? array() ) as $o ) {
+			$options[] = array(
+				'name'   => sanitize_text_field( (string) ( $o['name'] ?? '' ) ),
+				'values' => array_map( 'sanitize_text_field', array_map( 'strval', (array) ( $o['values'] ?? array() ) ) ),
+			);
+		}
+		$variants = array();
+		foreach ( (array) ( $product['variants'] ?? array() ) as $v ) {
+			$opts = array();
+			foreach ( (array) ( $v['options'] ?? array() ) as $k => $val ) {
+				$opts[ sanitize_text_field( (string) $k ) ] = sanitize_text_field( (string) $val );
+			}
+			$variants[] = array(
+				'id'               => sanitize_text_field( (string) ( $v['id'] ?? '' ) ),
+				'options'          => $opts,
+				'price'            => isset( $v['price'] ) ? (int) $v['price'] : null,
+				'compare_at_price' => isset( $v['compare_at_price'] ) ? (int) $v['compare_at_price'] : null,
+				'in_stock'         => false !== ( $v['in_stock'] ?? true ),
+			);
+		}
+		return array(
+			'currency'   => sanitize_key( (string) ( $product['currency'] ?? 'usd' ) ),
+			'collection' => sanitize_text_field( (string) ( $product['collection'] ?? '' ) ),
+			'price'      => isset( $product['price'] ) ? (int) $product['price'] : '',
+			'options'    => $options,
+			'variants'   => $variants,
+		);
+	}
+
 	public static function handle( \WP_REST_Request $request ): \WP_REST_Response {
 		$event   = (string) $request->get_param( 'type' );
 		$product = $request->get_param( 'product' );
@@ -88,6 +124,7 @@ final class Sync {
 					'currency'      => sanitize_key( (string) ( $product['currency'] ?? 'usd' ) ),
 					'variant_count' => (int) ( $product['variant_count'] ?? 0 ),
 				),
+				Product_View::SNAPSHOT_META => self::snapshot( $product ),
 			),
 		);
 		$result  = $post_id ? wp_update_post( $postarr, true ) : wp_insert_post( $postarr, true );
