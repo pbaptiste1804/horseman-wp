@@ -89,7 +89,13 @@
 				}
 			} );
 			if ( ! response.ok ) {
-				throw new Error( `Horseman ${ response.status }` );
+				const err = new Error( `Horseman ${ response.status }` );
+				try {
+					const body = await response.json();
+					// The engine explains conflicts (sold out, payments not set up) in plain words.
+					if ( response.status === 409 && body && body.error ) { err.userMessage = body.error.message; }
+				} catch { /* no JSON body */ }
+				throw err;
 			}
 			return response.status === 204 ? null : response.json();
 		}
@@ -269,8 +275,8 @@
 					await this.api( `/carts/${ encodeURIComponent( cartId ) }/lines`, { method: 'POST', body: JSON.stringify( line() ) } );
 					cartStore.set( cartId );
 					note.textContent = this.t.added;
-				} catch {
-					note.textContent = this.t.error;
+				} catch ( e ) {
+					note.textContent = e.userMessage || this.t.error;
 				} finally {
 					update();
 				}
@@ -281,8 +287,8 @@
 				note.textContent = this.t.paying;
 				try {
 					await this.goToCheckout( { lines: [ line() ] } );
-				} catch {
-					note.textContent = this.t.error;
+				} catch ( e ) {
+					note.textContent = e.userMessage || this.t.error;
 					buyNow.disabled = false;
 				}
 			} );
