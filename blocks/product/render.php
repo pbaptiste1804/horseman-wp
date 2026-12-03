@@ -49,7 +49,7 @@ $horseman_total = count( $horseman_images );
 <article class="hm-page" data-horseman-page data-photo="<?php echo esc_attr( $horseman_photo ); ?>" style="<?php echo esc_attr( $horseman_style ); ?>">
 
 	<section class="hm-stage" style="<?php echo esc_attr( sprintf( 'view-transition-name:hm-stage-%d', $horseman_post_id ) ); ?>" aria-roledescription="<?php esc_attr_e( 'gallery', 'horseman' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product name */ __( 'Photos of %s', 'horseman' ), $horseman_d['name'] ) ); ?>">
-		<p class="hm-stage__word" aria-hidden="true"><?php echo esc_html( $horseman_d['name'] ); ?></p>
+		<p class="hm-stage__word" aria-hidden="true" style="--hm-len:<?php echo (int) max( 4, mb_strlen( $horseman_d['name'] ) ); ?>"><?php echo esc_html( $horseman_d['name'] ); ?></p>
 		<div class="hm-stage__track" tabindex="0">
 			<?php foreach ( $horseman_images as $horseman_i => $horseman_img ) : ?>
 				<figure class="hm-stage__slide" role="group" aria-roledescription="<?php esc_attr_e( 'slide', 'horseman' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: photo number, 2: number of photos */ __( '%1$d of %2$d', 'horseman' ), $horseman_i + 1, $horseman_total ) ); ?>" data-index="<?php echo (int) $horseman_i; ?>">

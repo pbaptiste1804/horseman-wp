@@ -82,7 +82,7 @@ $horseman_total = (int) $horseman_query->found_posts;
 				<li class="hm-card<?php echo 0 === $horseman_i ? ' hm-card--feature' : ''; ?>" data-collection="<?php echo esc_attr( $horseman_c['key'] ); ?>">
 					<a class="hm-card__link" href="<?php echo esc_url( $horseman_c['url'] ); ?>">
 						<div class="hm-card__stage" data-photo="<?php echo empty( $horseman_c['tint']['cutout'] ) ? 'print' : 'cutout'; ?>" style="<?php echo esc_attr( $horseman_style ); ?>">
-							<span class="hm-card__word" aria-hidden="true"><?php echo esc_html( $horseman_c['name'] ); ?></span>
+							<span class="hm-card__word" aria-hidden="true" style="--hm-len:<?php echo (int) max( 4, mb_strlen( $horseman_c['name'] ) ); ?>"><?php echo esc_html( $horseman_c['name'] ); ?></span>
 							<?php
 							if ( $horseman_c['thumb'] ) {
 								echo wp_get_attachment_image(

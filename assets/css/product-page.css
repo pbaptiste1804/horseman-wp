@@ -95,12 +95,11 @@ horseman-product[layout="page"] {
 	padding-inline: 4cqi;
 	font-family: var(--hm-display);
 	font-weight: 400;
-	font-size: clamp(3.5rem, 27cqi, 14rem);
+	font-size: clamp(2rem, min(27cqi, calc(170cqi / var(--hm-len, 6))), 14rem);
 	line-height: 0.8;
 	letter-spacing: -0.035em;
 	text-align: center;
-	text-wrap: balance;
-	overflow-wrap: anywhere;
+	white-space: nowrap;
 	color: color-mix(in srgb, var(--hm-ink) 16%, transparent);
 	pointer-events: none;
 	user-select: none;
@@ -108,7 +107,7 @@ horseman-product[layout="page"] {
 .hm-page[data-photo="cutout"] .hm-stage__word {
 	align-self: center;
 	margin: 0;
-	font-size: clamp(3.5rem, 30cqi, 15rem);
+	font-size: clamp(2rem, min(30cqi, calc(175cqi / var(--hm-len, 6))), 15rem);
 	color: color-mix(in srgb, var(--hm-ink) 12%, transparent);
 }
 
