@@ -31,6 +31,13 @@ horseman-product[layout="page"] {
 	display: block;
 }
 
+.hm-page,
+.hm-page *,
+.hm-page *::before,
+.hm-page *::after {
+	box-sizing: border-box;
+}
+
 .hm-page {
 	--hm-stage: var(--horseman-stage, hsl(32 38% 92%));
 	--hm-ink: var(--horseman-ink, hsl(28 30% 16%));
