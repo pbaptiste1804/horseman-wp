@@ -90,7 +90,6 @@ horseman-product[layout="page"] {
 }
 
 .hm-stage__word {
-	z-index: 0;
 	align-self: end;
 	margin: 0 0 3cqi;
 	padding-inline: 4cqi;
@@ -113,8 +112,9 @@ horseman-product[layout="page"] {
 	color: color-mix(in srgb, var(--hm-ink) 12%, transparent);
 }
 
+/* No z-index here: the track must not form its own stacking context, or
+ * white-background photos could not blend with the stage behind them. */
 .hm-stage__track {
-	z-index: 1;
 	display: flex;
 	overflow-x: auto;
 	scroll-snap-type: x mandatory;
@@ -165,7 +165,6 @@ horseman-product[layout="page"] {
 	box-shadow: none;
 	transform: none;
 	mix-blend-mode: var(--horseman-blend, multiply);
-	filter: drop-shadow(0 2.5rem 2rem color-mix(in srgb, var(--hm-ink) 14%, transparent));
 }
 
 .hm-stage__thumbs {
@@ -570,6 +569,14 @@ horseman-product[layout="page"] {
 @container hm-page (min-width: 56rem) {
 	.hm-bar {
 		display: none !important;
+	}
+}
+@container hm-page (max-width: 28rem) {
+	.hm-bar__name {
+		display: none;
+	}
+	.hm-bar__price {
+		flex: 1;
 	}
 }
 
