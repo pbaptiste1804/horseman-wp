@@ -50,7 +50,7 @@ $horseman_total = count( $horseman_images );
 
 	<section class="hm-stage" style="<?php echo esc_attr( sprintf( 'view-transition-name:hm-stage-%d', $horseman_post_id ) ); ?>" aria-roledescription="<?php esc_attr_e( 'gallery', 'horseman' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product name */ __( 'Photos of %s', 'horseman' ), $horseman_d['name'] ) ); ?>">
 		<p class="hm-stage__word" aria-hidden="true" style="--hm-len:<?php echo (int) max( 4, mb_strlen( $horseman_d['name'] ) ); ?>"><?php echo esc_html( $horseman_d['name'] ); ?></p>
-		<div class="hm-stage__track" tabindex="0">
+		<div class="hm-stage__track" tabindex="0" role="group" aria-label="<?php esc_attr_e( 'Photos, scroll with the arrow keys', 'horseman' ); ?>">
 			<?php foreach ( $horseman_images as $horseman_i => $horseman_img ) : ?>
 				<figure class="hm-stage__slide" role="group" aria-roledescription="<?php esc_attr_e( 'slide', 'horseman' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: photo number, 2: number of photos */ __( '%1$d of %2$d', 'horseman' ), $horseman_i + 1, $horseman_total ) ); ?>" data-index="<?php echo (int) $horseman_i; ?>">
 					<img src="<?php echo esc_url( $horseman_img['src'] ); ?>" srcset="<?php echo esc_attr( $horseman_img['srcset'] ); ?>" sizes="(min-width: 960px) 55vw, 100vw" alt="<?php echo esc_attr( $horseman_img['alt'] ); ?>" <?php echo 0 === $horseman_i ? 'fetchpriority="high"' : 'loading="lazy"'; ?> decoding="async">

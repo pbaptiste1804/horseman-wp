@@ -255,8 +255,8 @@
 				}
 				priceWas.hidden = ! ( v && v.compare && v.compare > v.price );
 				priceWas.textContent = v && v.compare ? money( v.compare ) : '';
-				addBtn.disabled = ! ready;
-				buyNow.disabled = ! ready;
+				setOff( addBtn, ! ready );
+				setOff( buyNow, ! ready );
 				barPrice.textContent = priceNow.textContent;
 				barAdd.textContent = addLabel.textContent;
 				if ( v && Number.isInteger( v.image ) ) { this.showSlide( v.image, false ); }
@@ -270,11 +270,16 @@
 			qty.addEventListener( 'input', update );
 
 			const line = () => ( { variant: current().id, quantity: Math.max( 1, parseInt( qty.value, 10 ) || 1 ) } );
+			// Pressing a button that cannot be used yet says why and moves to the first open choice.
+			const explain = () => {
+				note.textContent = addLabel.textContent;
+				( fieldsets.find( ( fs ) => ! fs.querySelector( 'input:checked' ) ) )?.querySelector( 'input' )?.focus();
+			};
 			form.addEventListener( 'submit', async ( e ) => {
 				e.preventDefault();
-				if ( addBtn.disabled ) { return; }
+				if ( isOff( addBtn ) ) { explain(); return; }
 				if ( ! this.connected ) { note.textContent = this.t.notConnected; return; }
-				addBtn.disabled = true;
+				setOff( addBtn, true );
 				try {
 					const cartId = await this.ensureCart();
 					await this.api( `/carts/${ encodeURIComponent( cartId ) }/lines`, { method: 'POST', body: JSON.stringify( line() ) } );
@@ -287,14 +292,15 @@
 				}
 			} );
 			buyNow.addEventListener( 'click', async () => {
+				if ( isOff( buyNow ) ) { explain(); return; }
 				if ( ! this.connected ) { note.textContent = this.t.notConnected; return; }
-				buyNow.disabled = true;
+				setOff( buyNow, true );
 				note.textContent = this.t.paying;
 				try {
 					await this.goToCheckout( { lines: [ line() ] } );
 				} catch ( e ) {
 					note.textContent = e.userMessage || this.t.error;
-					buyNow.disabled = false;
+					setOff( buyNow, false );
 				}
 			} );
 
@@ -311,7 +317,7 @@
 				}, { passive: true } );
 				place();
 				barAdd.addEventListener( 'click', () => {
-					if ( buyNow.disabled ) {
+					if ( isOff( buyNow ) ) {
 						form.scrollIntoView( { behavior: matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth', block: 'center' } );
 						( fieldsets.find( ( fs ) => ! fs.querySelector( 'input:checked' ) ) || fieldsets[ 0 ] )?.querySelector( 'input' )?.focus( { preventScroll: true } );
 					} else {
@@ -634,6 +640,11 @@
 			buttons.forEach( ( b ) => b.addEventListener( 'click', () => apply( b.dataset.filter, b.textContent.trim() ) ) );
 		}
 	}
+
+	// Buttons that cannot be used yet stay in the tab order (aria-disabled), so
+	// keyboard and screen reader users can still reach them and hear why.
+	const setOff = ( btn, off ) => { if ( off ) { btn.setAttribute( 'aria-disabled', 'true' ); } else { btn.removeAttribute( 'aria-disabled' ); } };
+	const isOff = ( btn ) => btn.getAttribute( 'aria-disabled' ) === 'true';
 
 	const define = ( name, ctor ) => { if ( ! customElements.get( name ) ) customElements.define( name, ctor ); };
 	define( 'horseman-product', HorsemanProduct );

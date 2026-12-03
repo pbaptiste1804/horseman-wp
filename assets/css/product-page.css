@@ -44,6 +44,8 @@ horseman-product[layout="page"] {
 	--hm-accent: var(--horseman-accent, var(--hm-ink));
 	--hm-accent-text: var(--horseman-accent-text, #fff);
 	--hm-line: color-mix(in srgb, currentColor 16%, transparent);
+	/* Edges of controls: at least 3:1 against the page (WCAG 1.4.11). */
+	--hm-control-line: color-mix(in srgb, currentColor 55%, transparent);
 	--hm-muted: color-mix(in srgb, currentColor 62%, transparent);
 	--hm-display: var(--horseman-display, "Horseman Display", ui-serif, Georgia, serif);
 	--hm-radius: var(--horseman-radius, 1.75rem);
@@ -308,7 +310,7 @@ horseman-product[layout="page"] {
 	align-items: center;
 	min-block-size: 2.75rem;
 	padding-inline: 1.125rem;
-	border: 1px solid var(--hm-line);
+	border: 1px solid var(--hm-control-line);
 	border-radius: 999px;
 	font-size: 0.9375rem;
 	font-variant-numeric: tabular-nums;
@@ -345,7 +347,7 @@ horseman-product[layout="page"] {
 .hm-qty {
 	display: inline-flex;
 	align-items: center;
-	border: 1px solid var(--hm-line);
+	border: 1px solid var(--hm-control-line);
 	border-radius: 999px;
 }
 .hm-qty button {
@@ -401,14 +403,14 @@ horseman-product[layout="page"] {
 	color: var(--hm-accent-text);
 	box-shadow: 0 0.75rem 1.75rem -0.75rem color-mix(in srgb, var(--hm-accent) 60%, transparent);
 }
-.hm-add:hover:not(:disabled) {
+.hm-add:hover:not(:disabled, [aria-disabled="true"]) {
 	transform: translateY(-1px);
 	box-shadow: 0 1rem 2.25rem -0.75rem color-mix(in srgb, var(--hm-accent) 70%, transparent);
 }
-.hm-add:active:not(:disabled) {
+.hm-add:active:not(:disabled, [aria-disabled="true"]) {
 	transform: translateY(1px) scale(0.99);
 }
-.hm-add:disabled {
+.hm-add:is(:disabled, [aria-disabled="true"]) {
 	opacity: 0.5;
 	cursor: not-allowed;
 	box-shadow: none;
@@ -420,14 +422,14 @@ horseman-product[layout="page"] {
 
 .hm-buynow {
 	min-block-size: 3.25rem;
-	border: 1px solid var(--hm-line);
+	border: 1px solid var(--hm-control-line);
 	background: transparent;
 	color: inherit;
 }
-.hm-buynow:hover:not(:disabled) {
+.hm-buynow:hover:not(:disabled, [aria-disabled="true"]) {
 	border-color: currentColor;
 }
-.hm-buynow:disabled {
+.hm-buynow:is(:disabled, [aria-disabled="true"]) {
 	opacity: 0.5;
 	cursor: not-allowed;
 }
