@@ -96,8 +96,19 @@ final class Product_View {
 		}
 		$index_of = array_flip( array_column( $images, 'id' ) );
 
+		$valid = array();
+		foreach ( $options as $option ) {
+			$valid[ $option['name'] ] = array_flip( $option['values'] );
+		}
+
 		$variants = array();
 		foreach ( (array) ( $snap['variants'] ?? array() ) as $v ) {
+			// Skip variants that point at an option value the product no longer offers.
+			foreach ( (array) ( $v['options'] ?? array() ) as $name => $value ) {
+				if ( ! isset( $valid[ $name ][ (string) $value ] ) ) {
+					continue 2;
+				}
+			}
 			$price      = isset( $v['price'] ) && '' !== $v['price'] && null !== $v['price'] ? (int) $v['price'] : null;
 			$variants[] = array(
 				'id'       => (string) ( $v['id'] ?? '' ),
