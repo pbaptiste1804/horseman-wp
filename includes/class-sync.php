@@ -80,7 +80,15 @@ final class Sync {
 			'post_title'   => sanitize_text_field( (string) ( $product['name'] ?? '' ) ),
 			'post_name'    => sanitize_title( (string) ( $product['slug'] ?? $product['name'] ?? $product_id ) ),
 			'post_excerpt' => sanitize_textarea_field( (string) ( $product['summary'] ?? '' ) ),
-			'meta_input'   => array( Products::ID_META => $product_id ),
+			'meta_input'   => array(
+				Products::ID_META      => $product_id,
+				Products::LISTING_META => array(
+					'price_min'     => isset( $product['price_min'] ) ? (int) $product['price_min'] : '',
+					'price_max'     => isset( $product['price_max'] ) ? (int) $product['price_max'] : '',
+					'currency'      => sanitize_key( (string) ( $product['currency'] ?? 'usd' ) ),
+					'variant_count' => (int) ( $product['variant_count'] ?? 0 ),
+				),
+			),
 		);
 		$result  = $post_id ? wp_update_post( $postarr, true ) : wp_insert_post( $postarr, true );
 		if ( is_wp_error( $result ) ) {
