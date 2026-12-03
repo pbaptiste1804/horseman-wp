@@ -15,12 +15,18 @@ final class Blocks {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 	}
 
+	/** File-based version so caches pick up every change to an asset. */
+	public static function ver( string $file ): string {
+		$time = @filemtime( HORSEMAN_DIR . $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		return HORSEMAN_VERSION . ( $time ? '.' . $time : '' );
+	}
+
 	public static function register(): void {
 		wp_register_script(
 			'horseman-embed',
 			HORSEMAN_URL . 'assets/js/horseman-embed.js',
 			array(),
-			HORSEMAN_VERSION,
+			self::ver( 'assets/js/horseman-embed.js' ),
 			array(
 				'strategy'  => 'defer',
 				'in_footer' => true,
@@ -34,8 +40,8 @@ final class Blocks {
 			true
 		);
 		wp_set_script_translations( 'horseman-blocks-editor', 'horseman', HORSEMAN_DIR . 'languages' );
-		wp_register_style( 'horseman-blocks', HORSEMAN_URL . 'assets/css/blocks.css', array(), HORSEMAN_VERSION );
-		wp_register_style( 'horseman-product-page', HORSEMAN_URL . 'assets/css/product-page.css', array( 'horseman-blocks' ), HORSEMAN_VERSION );
+		wp_register_style( 'horseman-blocks', HORSEMAN_URL . 'assets/css/blocks.css', array(), self::ver( 'assets/css/blocks.css' ) );
+		wp_register_style( 'horseman-product-page', HORSEMAN_URL . 'assets/css/product-page.css', array( 'horseman-blocks' ), self::ver( 'assets/css/product-page.css' ) );
 
 		foreach ( array( 'product', 'cart', 'checkout' ) as $name ) {
 			register_block_type( HORSEMAN_DIR . 'blocks/' . $name );

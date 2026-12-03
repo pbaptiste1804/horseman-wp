@@ -113,7 +113,7 @@ final class Products {
 
 	public static function admin_assets(): void {
 		if ( self::is_list_screen() ) {
-			wp_enqueue_style( 'horseman-admin-products', HORSEMAN_URL . 'assets/css/admin-products.css', array(), HORSEMAN_VERSION );
+			wp_enqueue_style( 'horseman-admin-products', HORSEMAN_URL . 'assets/css/admin-products.css', array(), Blocks::ver( 'assets/css/admin-products.css' ) );
 		}
 	}
 
