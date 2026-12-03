@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "horseman/cart",
+	"title": "Horseman Cart",
+	"category": "widgets",
+	"icon": "cart",
+	"description": "Shows the shopper's cart.",
+	"textdomain": "horseman",
+	"attributes": { "showCheckoutButton": { "type": "boolean", "default": true } },
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "horseman-blocks-editor",
+	"editorStyle": "horseman-blocks",
+	"render": "file:./render.php"
+}

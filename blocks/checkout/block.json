@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "horseman/checkout",
+	"title": "Horseman Checkout",
+	"category": "widgets",
+	"icon": "cart",
+	"description": "Shows the checkout. Payments go straight to your own processor account.",
+	"textdomain": "horseman",
+	"attributes": { "productId": { "type": "string", "default": "" } },
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "horseman-blocks-editor",
+	"editorStyle": "horseman-blocks",
+	"render": "file:./render.php"
+}

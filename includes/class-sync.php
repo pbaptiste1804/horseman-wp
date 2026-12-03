@@ -1,0 +1,91 @@
+<?php
+/**
+ * Signed sync endpoint. Horseman calls POST /wp-json/horseman/v1/sync when a
+ * product is created, changed or removed. The request body is signed with the
+ * sync signing secret (HMAC SHA-256, header Horseman-Signature: t=<unix>,v1=<hex>).
+ */
+
+namespace Horseman;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Sync {
+
+	const TOLERANCE = 300; // Seconds a signature stays valid.
+
+	public static function init(): void {
+		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+	}
+
+	public static function routes(): void {
+		register_rest_route(
+			'horseman/v1',
+			'/sync',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle' ),
+				'permission_callback' => array( __CLASS__, 'verify' ),
+			)
+		);
+	}
+
+	/**
+	 * @return true|\WP_Error
+	 */
+	public static function verify( \WP_REST_Request $request ) {
+		$secret = Connection::get()['webhook_secret'];
+		if ( '' === $secret ) {
+			return new \WP_Error( 'horseman_not_configured', 'Sync is not configured.', array( 'status' => 503 ) );
+		}
+		$header = (string) $request->get_header( 'horseman_signature' );
+		$parts  = array();
+		foreach ( explode( ',', $header ) as $piece ) {
+			$kv = explode( '=', trim( $piece ), 2 );
+			if ( 2 === count( $kv ) ) {
+				$parts[ $kv[0] ] = $kv[1];
+			}
+		}
+		$time = isset( $parts['t'] ) ? (int) $parts['t'] : 0;
+		$sig  = $parts['v1'] ?? '';
+		if ( ! $time || '' === $sig || abs( time() - $time ) > self::TOLERANCE ) {
+			return new \WP_Error( 'horseman_bad_signature', 'Signature missing or expired.', array( 'status' => 401 ) );
+		}
+		$expected = hash_hmac( 'sha256', $time . '.' . $request->get_body(), $secret );
+		if ( ! hash_equals( $expected, $sig ) ) {
+			return new \WP_Error( 'horseman_bad_signature', 'Signature does not match.', array( 'status' => 401 ) );
+		}
+		return true;
+	}
+
+	public static function handle( \WP_REST_Request $request ): \WP_REST_Response {
+		$event   = (string) $request->get_param( 'type' );
+		$product = $request->get_param( 'product' );
+		if ( ! is_array( $product ) || empty( $product['id'] ) ) {
+			return new \WP_REST_Response( array( 'error' => 'product.id is required' ), 400 );
+		}
+		$product_id = sanitize_text_field( (string) $product['id'] );
+		$post_id    = Products::find_post( $product_id );
+
+		if ( 'product.deleted' === $event ) {
+			if ( $post_id ) {
+				wp_trash_post( $post_id );
+			}
+			return new \WP_REST_Response( array( 'ok' => true ), 200 );
+		}
+
+		$postarr = array(
+			'ID'           => $post_id,
+			'post_type'    => Products::POST_TYPE,
+			'post_status'  => ! empty( $product['active'] ) ? 'publish' : 'draft',
+			'post_title'   => sanitize_text_field( (string) ( $product['name'] ?? '' ) ),
+			'post_name'    => sanitize_title( (string) ( $product['slug'] ?? $product['name'] ?? $product_id ) ),
+			'post_excerpt' => sanitize_textarea_field( (string) ( $product['summary'] ?? '' ) ),
+			'meta_input'   => array( Products::ID_META => $product_id ),
+		);
+		$result  = $post_id ? wp_update_post( $postarr, true ) : wp_insert_post( $postarr, true );
+		if ( is_wp_error( $result ) ) {
+			return new \WP_REST_Response( array( 'error' => $result->get_error_message() ), 500 );
+		}
+		return new \WP_REST_Response( array( 'ok' => true, 'post_id' => (int) $result ), 200 );
+	}
+}

@@ -1,0 +1,20 @@
+/* Horseman blocks: page-level styles only. Everything inside a Horseman
+ * element lives in its shadow root. Themes restyle it with these custom
+ * properties or with ::part(). */
+horseman-product,
+horseman-cart,
+horseman-checkout {
+	display: block;
+	--horseman-font: inherit;
+	--horseman-text: currentColor;
+	--horseman-muted: color-mix(in srgb, currentColor 65%, transparent);
+	--horseman-accent: #141210;
+	--horseman-accent-text: #ffffff;
+	--horseman-surface: transparent;
+	--horseman-line: color-mix(in srgb, currentColor 18%, transparent);
+	--horseman-radius: 0.75rem;
+}
+.horseman-fallback {
+	margin: 0;
+	color: color-mix(in srgb, currentColor 65%, transparent);
+}
