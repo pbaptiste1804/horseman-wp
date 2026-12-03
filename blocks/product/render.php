@@ -86,6 +86,8 @@ $horseman_total = count( $horseman_images );
 
 			<form class="hm-form" data-buy
 				data-label-add="<?php esc_attr_e( 'Add to cart', 'horseman' ); ?>"
+				data-label-buy="<?php esc_attr_e( 'Buy now', 'horseman' ); ?>"
+				data-label-paid="<?php esc_attr_e( 'Payment received. Thank you for your order!', 'horseman' ); ?>"
 				data-label-choose="<?php esc_attr_e( 'Choose your options', 'horseman' ); ?>"
 				data-label-unavailable="<?php esc_attr_e( 'Not available in this combination', 'horseman' ); ?>"
 				data-label-soldout="<?php esc_attr_e( 'Sold out', 'horseman' ); ?>"
@@ -113,12 +115,12 @@ $horseman_total = count( $horseman_images );
 						<input type="number" name="quantity" value="1" min="1" inputmode="numeric" aria-label="<?php esc_attr_e( 'Quantity', 'horseman' ); ?>">
 						<button type="button" data-step="1" aria-label="<?php esc_attr_e( 'One more', 'horseman' ); ?>">+</button>
 					</div>
-					<button type="submit" class="hm-add" data-add>
-						<span data-add-label><?php echo esc_html( $horseman_d['options'] ? __( 'Choose your options', 'horseman' ) : __( 'Add to cart', 'horseman' ) ); ?></span>
+					<button type="button" class="hm-add" data-buynow>
+						<span data-add-label><?php echo esc_html( $horseman_d['options'] ? __( 'Choose your options', 'horseman' ) : __( 'Buy now', 'horseman' ) ); ?></span>
 						<span class="hm-add__price" data-add-price></span>
 					</button>
 				</div>
-				<button type="button" class="hm-buynow" data-buynow><?php esc_html_e( 'Buy now', 'horseman' ); ?></button>
+				<button type="submit" class="hm-buynow" data-add><?php esc_html_e( 'Add to cart', 'horseman' ); ?></button>
 				<p class="hm-note" role="status" data-status></p>
 			</form>
 
@@ -151,7 +153,7 @@ $horseman_total = count( $horseman_images );
 	<div class="hm-bar" data-bar hidden>
 		<span class="hm-bar__name"><?php echo esc_html( $horseman_d['name'] ); ?></span>
 		<span class="hm-bar__price" data-bar-price><?php echo esc_html( $horseman_price ); ?></span>
-		<button type="button" class="hm-bar__add" data-bar-add><?php echo esc_html( $horseman_d['options'] ? __( 'Choose your options', 'horseman' ) : __( 'Add to cart', 'horseman' ) ); ?></button>
+		<button type="button" class="hm-bar__add" data-bar-add><?php echo esc_html( $horseman_d['options'] ? __( 'Choose your options', 'horseman' ) : __( 'Buy now', 'horseman' ) ); ?></button>
 	</div>
 
 	<script type="application/json" data-horseman-snapshot><?php echo wp_json_encode( array_intersect_key( $horseman_d, array_flip( array( 'id', 'currency', 'price_min', 'price_max', 'base_price', 'options', 'variants', 'images' ) ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?></script>

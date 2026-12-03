@@ -244,7 +244,7 @@
 				} else {
 					const n = Math.max( 1, parseInt( qty.value, 10 ) || 1 );
 					setPrice( money( v.price ) );
-					addLabel.textContent = L.labelAdd;
+					addLabel.textContent = L.labelBuy || L.labelAdd;
 					addPrice.textContent = money( v.price * n );
 					ready = true;
 				}
@@ -253,7 +253,7 @@
 				addBtn.disabled = ! ready;
 				buyNow.disabled = ! ready;
 				barPrice.textContent = priceNow.textContent;
-				barAdd.textContent = ready ? L.labelAdd : addLabel.textContent;
+				barAdd.textContent = addLabel.textContent;
 				if ( v && Number.isInteger( v.image ) ) { this.showSlide( v.image, false ); }
 			};
 
@@ -299,24 +299,28 @@
 				let queued = false;
 				const place = () => {
 					queued = false;
-					bar.toggleAttribute( 'data-show', addBtn.getBoundingClientRect().bottom < 0 );
+					bar.toggleAttribute( 'data-show', buyNow.getBoundingClientRect().bottom < 0 );
 				};
 				addEventListener( 'scroll', () => {
 					if ( ! queued ) { queued = true; requestAnimationFrame( place ); }
 				}, { passive: true } );
 				place();
 				barAdd.addEventListener( 'click', () => {
-					if ( addBtn.disabled ) {
+					if ( buyNow.disabled ) {
 						form.scrollIntoView( { behavior: matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth', block: 'center' } );
 						( fieldsets.find( ( fs ) => ! fs.querySelector( 'input:checked' ) ) || fieldsets[ 0 ] )?.querySelector( 'input' )?.focus( { preventScroll: true } );
 					} else {
-						form.requestSubmit();
+						buyNow.click();
 					}
 				} );
 			}
 
 			this.wireStage( page );
 			update();
+			// Back from a paid checkout: thank the buyer.
+			if ( new URLSearchParams( location.search ).get( 'horseman_status' ) === 'paid' && L.labelPaid ) {
+				note.textContent = L.labelPaid;
+			}
 			this.refreshLive( update );
 		}
 
