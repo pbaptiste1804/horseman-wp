@@ -90,6 +90,7 @@ $horseman_total = count( $horseman_images );
 				data-label-paid="<?php esc_attr_e( 'Payment received. Thank you for your order!', 'horseman' ); ?>"
 				data-label-choose="<?php esc_attr_e( 'Choose your options', 'horseman' ); ?>"
 				data-label-unavailable="<?php esc_attr_e( 'Not available in this combination', 'horseman' ); ?>"
+				data-label-na="<?php esc_attr_e( '(not available with your other choices)', 'horseman' ); ?>"
 				data-label-soldout="<?php esc_attr_e( 'Sold out', 'horseman' ); ?>"
 				data-label-from="<?php esc_attr_e( 'From %s', 'horseman' ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment ?>">
 				<?php foreach ( $horseman_d['options'] as $horseman_oi => $horseman_opt ) : ?>
@@ -103,6 +104,7 @@ $horseman_total = count( $horseman_images );
 								<label class="hm-pill">
 									<input type="radio" name="hm-opt-<?php echo (int) $horseman_oi; ?>" value="<?php echo esc_attr( $horseman_val ); ?>" <?php checked( 1 === count( $horseman_opt['values'] ) ); ?>>
 									<span><?php echo esc_html( $horseman_val ); ?></span>
+									<em class="hm-visually-hidden" data-na></em>
 								</label>
 							<?php endforeach; ?>
 						</div>

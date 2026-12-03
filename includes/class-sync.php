@@ -54,7 +54,23 @@ final class Sync {
 		if ( ! hash_equals( $expected, $sig ) ) {
 			return new \WP_Error( 'horseman_bad_signature', 'Signature does not match.', array( 'status' => 401 ) );
 		}
+		// Each signed request is accepted once. Remember its signature for the
+		// whole window in which it could still pass the time check.
+		$seen = 'horseman_sync_' . substr( $expected, 0, 40 );
+		if ( false !== get_transient( $seen ) ) {
+			return new \WP_Error( 'horseman_replayed', 'This request was already received.', array( 'status' => 409 ) );
+		}
+		set_transient( $seen, 1, 2 * self::TOLERANCE );
 		return true;
+	}
+
+	/**
+	 * The signed JSON body, and nothing else: values from the query string
+	 * are not covered by the signature, so they are never read.
+	 */
+	private static function body( \WP_REST_Request $request ): array {
+		$body = json_decode( $request->get_body(), true );
+		return is_array( $body ) ? $body : array();
 	}
 
 	/**
@@ -106,8 +122,9 @@ final class Sync {
 	}
 
 	public static function handle( \WP_REST_Request $request ): \WP_REST_Response {
-		$event   = (string) $request->get_param( 'type' );
-		$product = $request->get_param( 'product' );
+		$body    = self::body( $request );
+		$event   = (string) ( $body['type'] ?? '' );
+		$product = $body['product'] ?? null;
 		if ( ! is_array( $product ) || empty( $product['id'] ) ) {
 			return new \WP_REST_Response( array( 'error' => 'product.id is required' ), 400 );
 		}

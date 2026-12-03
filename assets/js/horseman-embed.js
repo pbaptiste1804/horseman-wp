@@ -210,7 +210,12 @@
 					delete others[ name ];
 					fs.querySelectorAll( 'input' ).forEach( ( input ) => {
 						const ok = data.variants.some( ( v ) => v.in_stock && v.options[ name ] === input.value && matches( v, others ) );
-						input.closest( '.hm-pill' ).toggleAttribute( 'data-unavailable', data.variants.length > 0 && ! ok );
+						const pill = input.closest( '.hm-pill' );
+						const off = data.variants.length > 0 && ! ok;
+						pill.toggleAttribute( 'data-unavailable', off );
+						// Say it to screen readers too, not only with the crossed-out look.
+						const na = pill.querySelector( '[data-na]' );
+						if ( na ) { na.textContent = off ? ' ' + ( L.labelNa || '' ) : ''; }
 					} );
 					const picked = fs.querySelector( 'input:checked' );
 					fs.querySelector( '[data-chosen]' ).textContent = picked ? picked.value : '';

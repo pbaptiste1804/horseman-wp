@@ -14,6 +14,7 @@ final class Settings {
 	public static function init(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
+		add_action( 'admin_init', array( __CLASS__, 'privacy_text' ) );
 		add_action( 'admin_post_horseman_test', array( __CLASS__, 'handle_test' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( HORSEMAN_FILE ), array( __CLASS__, 'action_link' ) );
 	}
@@ -28,6 +29,25 @@ final class Settings {
 			'dashicons-cart',
 			56
 		);
+	}
+
+	/**
+	 * Suggested text for the site's privacy policy (Settings > Privacy > Policy Guide).
+	 */
+	public static function privacy_text(): void {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+		$text  = '<p class="privacy-policy-tutorial">' . esc_html__( 'Horseman runs this site\'s store as a service. Adjust this text to match how you use it.', 'horseman' ) . '</p>';
+		$text .= '<p><strong class="privacy-policy-tutorial">' . esc_html__( 'Suggested text:', 'horseman' ) . ' </strong>';
+		$text .= esc_html__( 'Our store is run by Horseman, a commerce service. When you view a product, add it to your cart or check out, your browser sends the items you chose and the address of the page to Horseman. Your browser also keeps a cart number on your device so your cart is still there when you come back; it is not used to track you. When you check out, you are sent to Stripe to pay. Stripe collects your payment details and your email and billing address under its own privacy policy, and shares your order details with us and with Horseman so we can fulfil your order. This site does not store your card details.', 'horseman' ) . '</p>';
+		$text .= '<p>' . sprintf(
+			/* translators: 1: Horseman privacy policy URL, 2: Stripe privacy policy URL */
+			esc_html__( 'Horseman privacy policy: %1$s. Stripe privacy policy: %2$s.', 'horseman' ),
+			'<a href="https://horsemn.com/privacy/">https://horsemn.com/privacy/</a>',
+			'<a href="https://stripe.com/privacy">https://stripe.com/privacy</a>'
+		) . '</p>';
+		wp_add_privacy_policy_content( 'Horseman', wp_kses_post( $text ) );
 	}
 
 	public static function action_link( array $links ): array {
@@ -95,7 +115,7 @@ final class Settings {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Horseman', 'horseman' ); ?></h1>
-			<p><?php esc_html_e( 'Connect this site to your Horseman store. Payments go straight to your own Stripe, PayPal or Paystack account.', 'horseman' ); ?></p>
+			<p><?php esc_html_e( 'Connect this site to your Horseman store. Payments go straight to your own Stripe account.', 'horseman' ); ?></p>
 
 			<?php if ( 'ok' === $test ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Connected. Your store keys work.', 'horseman' ); ?></p></div>
