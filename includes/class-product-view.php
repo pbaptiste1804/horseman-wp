@@ -25,6 +25,43 @@ final class Product_View {
 	}
 
 	/**
+	 * Small data for a shop card: photos, tint, price range, option summary.
+	 */
+	public static function card( int $post_id ): array {
+		$snap    = get_post_meta( $post_id, self::SNAPSHOT_META, true );
+		$snap    = is_array( $snap ) ? $snap : array();
+		$listing = get_post_meta( $post_id, Products::LISTING_META, true );
+		$listing = is_array( $listing ) ? $listing : array();
+		$opts    = array();
+		foreach ( (array) ( $snap['options'] ?? array() ) as $o ) {
+			$n = count( (array) ( $o['values'] ?? array() ) );
+			if ( $n > 1 && ! empty( $o['name'] ) ) {
+				/* translators: 1: number of choices, 2: option name, for example 10 Length */
+				$opts[] = sprintf( __( '%1$s %2$s', 'horseman' ), number_format_i18n( $n ), $o['name'] );
+			}
+		}
+		$currency = strtoupper( (string) ( $listing['currency'] ?? $snap['currency'] ?? 'USD' ) );
+		$min      = isset( $listing['price_min'] ) && '' !== $listing['price_min'] ? (int) $listing['price_min'] : null;
+		$max      = isset( $listing['price_max'] ) && '' !== $listing['price_max'] ? (int) $listing['price_max'] : $min;
+		$price    = '';
+		if ( null !== $min ) {
+			/* translators: %s: lowest price */
+			$price = $min === $max ? self::money( $min, $currency ) : sprintf( __( 'From %s', 'horseman' ), self::money( $min, $currency ) );
+		}
+		$gallery = array_values( array_filter( array_map( 'intval', (array) ( $snap['gallery'] ?? array() ) ) ) );
+		return array(
+			'name'       => get_the_title( $post_id ),
+			'url'        => get_permalink( $post_id ),
+			'thumb'      => (int) get_post_thumbnail_id( $post_id ),
+			'alt_photo'  => $gallery[0] ?? 0,
+			'tint'       => self::tint( $post_id ),
+			'price'      => $price,
+			'options'    => $opts,
+			'collection' => (string) ( $snap['collection'] ?? '' ),
+		);
+	}
+
+	/**
 	 * Block themes (WordPress 6.7+) get a product template made of the
 	 * theme's own header and footer around the product block.
 	 */
@@ -41,6 +78,19 @@ final class Product_View {
 				'content'     => '<!-- wp:template-part {"slug":"header"} /-->'
 					. '<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} --><main class="wp-block-group">'
 					. '<!-- wp:horseman/product {"layout":"page","align":"wide"} /-->'
+					. '</main><!-- /wp:group -->'
+					. '<!-- wp:template-part {"slug":"footer"} /-->',
+			)
+		);
+		register_block_template(
+			'horseman//archive-horseman_product',
+			array(
+				'title'       => __( 'Horseman shop', 'horseman' ),
+				'description' => __( 'Shop page listing Horseman products.', 'horseman' ),
+				'post_types'  => array( Products::POST_TYPE ),
+				'content'     => '<!-- wp:template-part {"slug":"header"} /-->'
+					. '<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} --><main class="wp-block-group">'
+					. '<!-- wp:horseman/shop {"align":"wide"} /-->'
 					. '</main><!-- /wp:group -->'
 					. '<!-- wp:template-part {"slug":"footer"} /-->',
 			)

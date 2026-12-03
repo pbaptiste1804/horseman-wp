@@ -582,6 +582,14 @@ horseman-product[layout="page"] {
 
 /* ---------- Motion ---------- */
 
+/* Shop card photo grows into this page's stage (browsers that support
+ * cross-document view transitions; others just navigate). */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
 	.hm-stage__track {
 		scroll-behavior: smooth;

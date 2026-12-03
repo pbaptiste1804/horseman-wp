@@ -48,7 +48,7 @@ $horseman_total = count( $horseman_images );
 <horseman-product product="<?php echo esc_attr( $horseman_d['id'] ); ?>" layout="page" <?php echo \Horseman\Blocks::element_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 <article class="hm-page" data-horseman-page data-photo="<?php echo esc_attr( $horseman_photo ); ?>" style="<?php echo esc_attr( $horseman_style ); ?>">
 
-	<section class="hm-stage" aria-roledescription="<?php esc_attr_e( 'gallery', 'horseman' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product name */ __( 'Photos of %s', 'horseman' ), $horseman_d['name'] ) ); ?>">
+	<section class="hm-stage" style="<?php echo esc_attr( sprintf( 'view-transition-name:hm-stage-%d', $horseman_post_id ) ); ?>" aria-roledescription="<?php esc_attr_e( 'gallery', 'horseman' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product name */ __( 'Photos of %s', 'horseman' ), $horseman_d['name'] ) ); ?>">
 		<p class="hm-stage__word" aria-hidden="true"><?php echo esc_html( $horseman_d['name'] ); ?></p>
 		<div class="hm-stage__track" tabindex="0">
 			<?php foreach ( $horseman_images as $horseman_i => $horseman_img ) : ?>

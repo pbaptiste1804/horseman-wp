@@ -585,8 +585,44 @@
 		}
 	}
 
+	/* Shop grid: collection filters over server-rendered cards. */
+	class HorsemanShop extends HTMLElement {
+		connectedCallback() {
+			const bar = this.querySelector( '[data-filters]' );
+			if ( ! bar ) { return; }
+			const cards = [ ...this.querySelectorAll( '.hm-card' ) ];
+			const count = this.querySelector( '[data-count]' );
+			const status = this.querySelector( '[data-filter-status]' );
+			const buttons = [ ...bar.querySelectorAll( 'button' ) ];
+			bar.hidden = false;
+			const apply = ( key, label ) => {
+				let shown = 0;
+				const change = () => {
+					cards.forEach( ( c ) => {
+						const show = ! key || c.dataset.collection === key;
+						c.hidden = ! show;
+						if ( show ) { shown++; }
+					} );
+					buttons.forEach( ( b ) => b.setAttribute( 'aria-pressed', String( b.dataset.filter === key ) ) );
+					const text = shown === 1 ? count.dataset.one : ( count.dataset.many || '%s' ).replace( '%s', String( shown ) );
+					count.textContent = text;
+					if ( status ) { status.textContent = `${ label }: ${ text }`; }
+				};
+				// Cards glide to their new places where view transitions exist.
+				if ( document.startViewTransition && ! matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+					cards.forEach( ( c, i ) => { c.style.viewTransitionName = `hm-card-${ i }`; } );
+					document.startViewTransition( change ).finished.finally( () => cards.forEach( ( c ) => { c.style.viewTransitionName = ''; } ) );
+				} else {
+					change();
+				}
+			};
+			buttons.forEach( ( b ) => b.addEventListener( 'click', () => apply( b.dataset.filter, b.textContent.trim() ) ) );
+		}
+	}
+
 	const define = ( name, ctor ) => { if ( ! customElements.get( name ) ) customElements.define( name, ctor ); };
 	define( 'horseman-product', HorsemanProduct );
 	define( 'horseman-cart', HorsemanCart );
 	define( 'horseman-checkout', HorsemanCheckout );
+	define( 'horseman-shop', HorsemanShop );
 } )();

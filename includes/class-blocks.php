@@ -41,9 +41,10 @@ final class Blocks {
 		);
 		wp_set_script_translations( 'horseman-blocks-editor', 'horseman', HORSEMAN_DIR . 'languages' );
 		wp_register_style( 'horseman-blocks', HORSEMAN_URL . 'assets/css/blocks.css', array(), self::ver( 'assets/css/blocks.css' ) );
+		wp_register_style( 'horseman-shop', HORSEMAN_URL . 'assets/css/shop.css', array( 'horseman-blocks' ), self::ver( 'assets/css/shop.css' ) );
 		wp_register_style( 'horseman-product-page', HORSEMAN_URL . 'assets/css/product-page.css', array( 'horseman-blocks' ), self::ver( 'assets/css/product-page.css' ) );
 
-		foreach ( array( 'product', 'cart', 'checkout' ) as $name ) {
+		foreach ( array( 'product', 'cart', 'checkout', 'shop' ) as $name ) {
 			register_block_type( HORSEMAN_DIR . 'blocks/' . $name );
 		}
 	}

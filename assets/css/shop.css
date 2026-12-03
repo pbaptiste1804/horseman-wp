@@ -1,0 +1,380 @@
+/* Horseman shop grid. Light DOM, themeable with the same --horseman-*
+ * custom properties as the product page. */
+
+@font-face {
+	font-family: "Horseman Display";
+	src: url("../fonts/instrument-serif-400.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+}
+
+.horseman-shop-wrap {
+	container: hm-shop / inline-size;
+}
+
+horseman-shop {
+	display: block;
+}
+
+.hm-shop,
+.hm-shop *,
+.hm-shop *::before,
+.hm-shop *::after {
+	box-sizing: border-box;
+}
+
+.hm-shop {
+	--hm-display: var(--horseman-display, "Horseman Display", ui-serif, Georgia, serif);
+	--hm-line: color-mix(in srgb, currentColor 16%, transparent);
+	--hm-muted: color-mix(in srgb, currentColor 60%, transparent);
+	--hm-accent: var(--horseman-accent, #1a1512);
+	--hm-radius: var(--horseman-radius, 1.5rem);
+	--hm-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+	margin-block: clamp(1rem, 3vw, 2.5rem) clamp(3rem, 8vw, 6rem);
+}
+
+/* ---------- Heading ---------- */
+
+.hm-shop__head {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: end;
+	gap: 0 2rem;
+	margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+	padding-block-end: 1.25rem;
+	border-block-end: 1px solid var(--hm-line);
+}
+.hm-shop__eyebrow {
+	grid-column: 1 / -1;
+	margin: 0 0 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--hm-muted);
+}
+.hm-shop__title {
+	margin: 0;
+	font-family: var(--hm-display);
+	font-weight: 400;
+	font-size: clamp(4rem, 14cqi, 11rem);
+	line-height: 0.82;
+	letter-spacing: -0.04em;
+}
+.hm-shop__count {
+	margin: 0 0 0.75rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--hm-muted);
+	white-space: nowrap;
+}
+
+/* ---------- Filters ---------- */
+
+.hm-filters {
+	display: flex;
+	gap: 0.5rem;
+	margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+	overflow-x: auto;
+	scrollbar-width: none;
+	overscroll-behavior-x: contain;
+}
+.hm-filters[hidden] {
+	display: none;
+}
+.hm-filters::-webkit-scrollbar {
+	display: none;
+}
+.hm-filters button {
+	flex: none;
+	min-block-size: 2.75rem;
+	padding-inline: 1.25rem;
+	border: 1px solid var(--hm-line);
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.9375rem;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.hm-filters button:hover {
+	border-color: currentColor;
+}
+.hm-filters button[aria-pressed="true"] {
+	background: var(--hm-accent);
+	border-color: var(--hm-accent);
+	color: var(--horseman-accent-text, #fff);
+}
+.hm-filters button:focus-visible {
+	outline: 3px solid var(--hm-accent);
+	outline-offset: 2px;
+}
+
+/* ---------- Grid ---------- */
+
+.hm-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+	grid-auto-flow: dense;
+	gap: clamp(1.25rem, 2.5cqi, 2rem) clamp(1rem, 2cqi, 1.5rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hm-card {
+	margin: 0;
+	min-inline-size: 0;
+}
+.hm-card[hidden] {
+	display: none;
+}
+
+.hm-card__link {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	gap: 1rem;
+	block-size: 100%;
+	color: inherit;
+	text-decoration: none;
+}
+.hm-card__link:focus-visible {
+	outline: none;
+}
+.hm-card__link:focus-visible .hm-card__stage {
+	outline: 3px solid var(--hm-accent);
+	outline-offset: 3px;
+}
+
+.hm-card__stage {
+	--hm-stage: var(--horseman-stage, hsl(32 38% 92%));
+	--hm-ink: var(--horseman-ink, hsl(28 30% 16%));
+	container: hm-card / inline-size;
+	position: relative;
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	place-items: center;
+	aspect-ratio: 4 / 5;
+	border-radius: var(--hm-radius);
+	background:
+		radial-gradient(120% 80% at 50% 115%, color-mix(in srgb, var(--hm-ink) 10%, transparent), transparent 60%),
+		var(--hm-stage);
+	overflow: hidden;
+	isolation: isolate;
+}
+.hm-card__stage > * {
+	grid-area: 1 / 1;
+}
+
+.hm-card__word {
+	align-self: end;
+	margin-block-end: 5cqi;
+	padding-inline: 4cqi;
+	font-family: var(--hm-display);
+	font-size: clamp(2.5rem, 28cqi, 12rem);
+	line-height: 0.8;
+	letter-spacing: -0.035em;
+	text-align: center;
+	overflow-wrap: anywhere;
+	color: color-mix(in srgb, var(--hm-ink) 15%, transparent);
+	transition: letter-spacing 0.8s var(--hm-ease), color 0.8s;
+	pointer-events: none;
+}
+.hm-card__stage[data-photo="cutout"] .hm-card__word {
+	align-self: center;
+	margin: 0;
+	font-size: clamp(2.5rem, 30cqi, 13rem);
+	color: color-mix(in srgb, var(--hm-ink) 11%, transparent);
+}
+
+.hm-card__photo {
+	align-self: start;
+	inline-size: auto;
+	block-size: auto;
+	max-inline-size: 74%;
+	max-block-size: 66%;
+	margin-block-start: 11%;
+	object-fit: contain;
+	border-radius: calc(var(--hm-radius) * 0.5);
+	box-shadow:
+		0 0.25rem 0.6rem -0.25rem rgb(0 0 0 / 0.2),
+		0 2rem 3rem -1.5rem color-mix(in srgb, var(--hm-ink) 45%, transparent);
+	rotate: -1.5deg;
+	transition: rotate 0.7s var(--hm-ease), scale 0.7s var(--hm-ease), translate 0.7s var(--hm-ease), opacity 0.5s;
+}
+.hm-card__stage[data-photo="cutout"] .hm-card__photo {
+	align-self: center;
+	inline-size: 86%;
+	block-size: 86%;
+	max-inline-size: none;
+	max-block-size: none;
+	margin: 0;
+	border-radius: 0;
+	box-shadow: none;
+	rotate: none;
+	mix-blend-mode: var(--horseman-blend, multiply);
+}
+
+/* Second photo waits behind the first and fades in on hover. */
+.hm-card__photo--alt {
+	opacity: 0;
+	rotate: 1.5deg;
+}
+
+@media (hover: hover) {
+	.hm-card__link:hover .hm-card__photo {
+		rotate: 0deg;
+		scale: 1.035;
+		translate: 0 -0.25rem;
+	}
+	.hm-card__link:hover .hm-card__photo:has(+ .hm-card__photo--alt) {
+		opacity: 0;
+	}
+	.hm-card__link:hover .hm-card__photo--alt {
+		opacity: 1;
+	}
+	.hm-card__link:hover .hm-card__word {
+		letter-spacing: -0.01em;
+		color: color-mix(in srgb, var(--hm-ink) 22%, transparent);
+	}
+}
+
+/* ---------- Card text ---------- */
+
+.hm-card__meta {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-content: start;
+	gap: 0.125rem 1rem;
+	padding-inline: 0.25rem;
+}
+.hm-card__collection {
+	grid-column: 1 / -1;
+	margin: 0;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--hm-muted);
+}
+.hm-card__name {
+	margin: 0;
+	font-family: var(--hm-display);
+	font-weight: 400;
+	font-size: 1.875rem;
+	line-height: 1;
+	letter-spacing: -0.015em;
+}
+.hm-card__price {
+	align-self: end;
+	margin: 0;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.hm-card__options {
+	grid-column: 1 / -1;
+	margin: 0.25rem 0 0;
+	font-size: 0.875rem;
+	color: var(--hm-muted);
+}
+
+/* ---------- Feature card on wide screens ---------- */
+
+@container hm-shop (min-width: 52rem) {
+	.hm-card--feature {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+	.hm-card--feature .hm-card__link {
+		grid-template-rows: 1fr auto;
+	}
+	.hm-card--feature .hm-card__stage {
+		aspect-ratio: auto;
+		min-block-size: 100%;
+	}
+	.hm-card--feature .hm-card__name {
+		font-size: 2.75rem;
+	}
+}
+
+/* ---------- Paging ---------- */
+
+.hm-pages {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.5rem;
+	margin-block-start: 3rem;
+}
+.hm-pages .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 2.75rem;
+	min-block-size: 2.75rem;
+	padding-inline: 1rem;
+	border: 1px solid var(--hm-line);
+	border-radius: 999px;
+	color: inherit;
+	text-decoration: none;
+}
+.hm-pages .page-numbers.current {
+	background: var(--hm-accent);
+	border-color: var(--hm-accent);
+	color: var(--horseman-accent-text, #fff);
+}
+
+.hm-shop__empty {
+	padding-block: 4rem;
+	text-align: center;
+	color: var(--hm-muted);
+}
+
+/* ---------- Entrance ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+	.hm-shop__title {
+		animation: hm-shop-title 1.2s var(--hm-ease) both;
+	}
+	.hm-card {
+		animation: hm-shop-card 0.9s var(--hm-ease) both;
+	}
+	.hm-card:nth-child(2) { animation-delay: 0.05s; }
+	.hm-card:nth-child(3) { animation-delay: 0.1s; }
+	.hm-card:nth-child(4) { animation-delay: 0.15s; }
+	.hm-card:nth-child(5) { animation-delay: 0.2s; }
+	.hm-card:nth-child(n+6) { animation-delay: 0.25s; }
+}
+@keyframes hm-shop-title {
+	from {
+		opacity: 0;
+		letter-spacing: 0.04em;
+	}
+}
+@keyframes hm-shop-card {
+	from {
+		opacity: 0;
+		translate: 0 1.5rem;
+	}
+}
+
+.hm-shop .hm-visually-hidden {
+	position: absolute !important;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}

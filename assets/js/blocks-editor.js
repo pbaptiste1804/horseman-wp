@@ -56,6 +56,31 @@
 		}
 	} );
 
+	registerBlockType( 'horseman/shop', {
+		edit: function ( props ) {
+			const a = props.attributes;
+			return el(
+				Fragment,
+				null,
+				el(
+					InspectorControls,
+					null,
+					el(
+						PanelBody,
+						{ title: __( 'Shop', 'horseman' ) },
+						el( TextControl, {
+							label: __( 'Heading', 'horseman' ),
+							help: __( 'Leave empty to use "Shop".', 'horseman' ),
+							value: a.heading,
+							onChange: function ( v ) { props.setAttributes( { heading: v } ); }
+						} )
+					)
+				),
+				preview( props, __( 'Horseman Shop', 'horseman' ), __( 'Shows your products as a grid with collection filters.', 'horseman' ) )
+			);
+		}
+	} );
+
 	registerBlockType( 'horseman/cart', {
 		edit: function ( props ) {
 			const a = props.attributes;

@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "horseman/shop",
+	"title": "Horseman Shop",
+	"category": "widgets",
+	"icon": "store",
+	"description": "A grid of your Horseman products with collection filters.",
+	"textdomain": "horseman",
+	"attributes": {
+		"heading": { "type": "string", "default": "" },
+		"perPage": { "type": "number", "default": 48 }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ] },
+	"editorScript": "horseman-blocks-editor",
+	"editorStyle": "horseman-blocks",
+	"render": "file:./render.php"
+}
