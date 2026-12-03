@@ -288,11 +288,17 @@
 			} );
 
 			// Phone buy bar: shows once the main button scrolls out of view.
-			if ( bar && 'IntersectionObserver' in window ) {
+			if ( bar ) {
 				bar.hidden = false;
-				new IntersectionObserver( ( [ entry ] ) => {
-					bar.toggleAttribute( 'data-show', ! entry.isIntersecting && entry.boundingClientRect.top < 0 );
-				} ).observe( addBtn );
+				let queued = false;
+				const place = () => {
+					queued = false;
+					bar.toggleAttribute( 'data-show', addBtn.getBoundingClientRect().bottom < 0 );
+				};
+				addEventListener( 'scroll', () => {
+					if ( ! queued ) { queued = true; requestAnimationFrame( place ); }
+				}, { passive: true } );
+				place();
 				barAdd.addEventListener( 'click', () => {
 					if ( addBtn.disabled ) {
 						form.scrollIntoView( { behavior: matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth', block: 'center' } );
