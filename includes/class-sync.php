@@ -62,7 +62,17 @@ final class Sync {
 	 * page. Prices here are for showing only; carts and checkout always
 	 * re-price on Horseman.
 	 */
-	private static function snapshot( array $product ): array {
+	private static function snapshot( array $product, int $post_id = 0 ): array {
+		// Photos live in the WordPress media library. Keep the gallery and the
+		// per-variant photos this post already has; the engine sends image URLs only.
+		$old       = $post_id ? get_post_meta( $post_id, Product_View::SNAPSHOT_META, true ) : array();
+		$old       = is_array( $old ) ? $old : array();
+		$old_image = array();
+		foreach ( (array) ( $old['variants'] ?? array() ) as $ov ) {
+			if ( ! empty( $ov['id'] ) && ! empty( $ov['image'] ) ) {
+				$old_image[ (string) $ov['id'] ] = (int) $ov['image'];
+			}
+		}
 		$options = array();
 		foreach ( (array) ( $product['options'] ?? array() ) as $o ) {
 			$options[] = array(
@@ -82,6 +92,7 @@ final class Sync {
 				'price'            => isset( $v['price'] ) ? (int) $v['price'] : null,
 				'compare_at_price' => isset( $v['compare_at_price'] ) ? (int) $v['compare_at_price'] : null,
 				'in_stock'         => false !== ( $v['in_stock'] ?? true ),
+				'image'            => $old_image[ sanitize_text_field( (string) ( $v['id'] ?? '' ) ) ] ?? 0,
 			);
 		}
 		return array(
@@ -90,6 +101,7 @@ final class Sync {
 			'price'      => isset( $product['price'] ) ? (int) $product['price'] : '',
 			'options'    => $options,
 			'variants'   => $variants,
+			'gallery'    => array_map( 'intval', (array) ( $old['gallery'] ?? array() ) ),
 		);
 	}
 
@@ -124,7 +136,7 @@ final class Sync {
 					'currency'      => sanitize_key( (string) ( $product['currency'] ?? 'usd' ) ),
 					'variant_count' => (int) ( $product['variant_count'] ?? 0 ),
 				),
-				Product_View::SNAPSHOT_META => self::snapshot( $product ),
+				Product_View::SNAPSHOT_META => self::snapshot( $product, $post_id ),
 			),
 		);
 		$result  = $post_id ? wp_update_post( $postarr, true ) : wp_insert_post( $postarr, true );
