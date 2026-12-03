@@ -87,7 +87,7 @@ All JavaScript and CSS in this plugin ship unminified, with no build step. Sourc
 * Security: product sync reads only the signed request body and refuses a signed request it has already received.
 * Accessibility: options that cannot be bought with the other choices are announced to screen readers, not only crossed out.
 * Accessibility: Buy now and Add to cart stay reachable by keyboard before options are chosen, and say what is missing when pressed.
-* Accessibility: edges of option pills, the quantity box and Add to cart meet 3:1 contrast; the photo strip has a name.
+* Accessibility: edges of option pills, the quantity box, Add to cart, shop filters and page links meet 3:1 contrast; the photo strip has a name.
 * Privacy: suggested text for the site's privacy policy (Settings > Privacy > Policy Guide).
 * The readme and settings screen now name Stripe only, which is what Horseman supports today.
 

@@ -33,6 +33,8 @@ horseman-shop {
 .hm-shop {
 	--hm-display: var(--horseman-display, "Horseman Display", ui-serif, Georgia, serif);
 	--hm-line: color-mix(in srgb, currentColor 16%, transparent);
+	/* Edges of controls: at least 3:1 against the page (WCAG 1.4.11). */
+	--hm-control-line: color-mix(in srgb, currentColor 55%, transparent);
 	--hm-muted: color-mix(in srgb, currentColor 60%, transparent);
 	--hm-accent: var(--horseman-accent, #1a1512);
 	--hm-radius: var(--horseman-radius, 1.5rem);
@@ -95,7 +97,7 @@ horseman-shop {
 	flex: none;
 	min-block-size: 2.75rem;
 	padding-inline: 1.25rem;
-	border: 1px solid var(--hm-line);
+	border: 1px solid var(--hm-control-line);
 	border-radius: 999px;
 	background: transparent;
 	color: inherit;
@@ -323,7 +325,7 @@ horseman-shop {
 	min-inline-size: 2.75rem;
 	min-block-size: 2.75rem;
 	padding-inline: 1rem;
-	border: 1px solid var(--hm-line);
+	border: 1px solid var(--hm-control-line);
 	border-radius: 999px;
 	color: inherit;
 	text-decoration: none;
