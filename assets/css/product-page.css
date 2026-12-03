@@ -83,20 +83,26 @@ horseman-product[layout="page"] {
 
 .hm-stage__word {
 	z-index: 0;
-	align-self: center;
-	margin: 0;
+	align-self: end;
+	margin: 0 0 3cqi;
 	padding-inline: 4cqi;
 	font-family: var(--hm-display);
 	font-weight: 400;
-	font-size: clamp(3.5rem, 30cqi, 15rem);
-	line-height: 0.82;
+	font-size: clamp(3.5rem, 27cqi, 14rem);
+	line-height: 0.8;
 	letter-spacing: -0.035em;
 	text-align: center;
 	text-wrap: balance;
 	overflow-wrap: anywhere;
-	color: color-mix(in srgb, var(--hm-ink) 13%, transparent);
+	color: color-mix(in srgb, var(--hm-ink) 16%, transparent);
 	pointer-events: none;
 	user-select: none;
+}
+.hm-page[data-photo="cutout"] .hm-stage__word {
+	align-self: center;
+	margin: 0;
+	font-size: clamp(3.5rem, 30cqi, 15rem);
+	color: color-mix(in srgb, var(--hm-ink) 12%, transparent);
 }
 
 .hm-stage__track {
@@ -120,16 +126,36 @@ horseman-product[layout="page"] {
 .hm-stage__slide {
 	flex: 0 0 100%;
 	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 	place-items: center;
 	margin: 0;
-	padding: clamp(1.5rem, 9cqi, 4.5rem);
+	padding: 9cqi 11cqi 26cqi;
 	scroll-snap-align: center;
 }
 
 .hm-stage__slide img {
+	inline-size: auto;
+	block-size: auto;
+	max-inline-size: 100%;
+	max-block-size: 100%;
+	object-fit: contain;
+	border-radius: calc(var(--hm-radius) * 0.6);
+	box-shadow:
+		0 0.25rem 0.75rem -0.25rem rgb(0 0 0 / 0.18),
+		0 2.5rem 4rem -1.5rem color-mix(in srgb, var(--hm-ink) 45%, transparent);
+	transform: rotate(-1.25deg);
+}
+
+/* White-background photos melt into the stage instead of sitting on it. */
+.hm-page[data-photo="cutout"] .hm-stage__slide {
+	padding: clamp(1.5rem, 9cqi, 4.5rem);
+}
+.hm-page[data-photo="cutout"] .hm-stage__slide img {
 	inline-size: 100%;
 	block-size: 100%;
-	object-fit: contain;
+	border-radius: 0;
+	box-shadow: none;
+	transform: none;
 	mix-blend-mode: var(--horseman-blend, multiply);
 	filter: drop-shadow(0 2.5rem 2rem color-mix(in srgb, var(--hm-ink) 14%, transparent));
 }
@@ -570,7 +596,8 @@ horseman-product[layout="page"] {
 @keyframes hm-rise {
 	from {
 		opacity: 0;
-		transform: translateY(1.5rem) scale(0.96);
+		translate: 0 1.5rem;
+		scale: 0.96;
 	}
 }
 @keyframes hm-fade {

@@ -172,6 +172,8 @@
 }
 .hm-card-word {
 	z-index: 0;
+	align-self: end;
+	margin-block-end: 6%;
 	padding-inline: 0.5rem;
 	font-family: var(--hm-display);
 	font-size: clamp(2.5rem, 4.5vw, 4.5rem);
@@ -184,15 +186,38 @@
 }
 .hm-card-stage img {
 	z-index: 1;
+	align-self: start;
+	max-inline-size: 66%;
+	max-block-size: 62%;
+	inline-size: auto;
+	block-size: auto;
+	margin-block-start: 9%;
+	object-fit: contain;
+	border-radius: 10px;
+	box-shadow: 0 0.2rem 0.5rem -0.2rem rgb(0 0 0 / 0.2), 0 1.5rem 2rem -1rem rgb(0 0 0 / 0.3);
+	rotate: -1.5deg;
+	transition: transform 0.6s var(--hm-ease), rotate 0.6s var(--hm-ease);
+}
+.hm-card-stage[data-photo="cutout"] img {
+	align-self: center;
+	margin: 0;
 	inline-size: 72%;
 	block-size: 72%;
-	object-fit: contain;
+	max-inline-size: none;
+	max-block-size: none;
+	border-radius: 0;
+	box-shadow: none;
+	rotate: none;
 	mix-blend-mode: multiply;
 	filter: drop-shadow(0 1.25rem 1rem rgb(0 0 0 / 0.12));
-	transition: transform 0.6s var(--hm-ease);
 }
 .post-type-horseman_product tr:hover .hm-card-stage img {
-	transform: scale(1.05) translateY(-2px);
+	transform: scale(1.04) translateY(-2px);
+	rotate: 0deg;
+}
+.hm-card-stage[data-photo="cutout"] .hm-card-word {
+	align-self: center;
+	margin: 0;
 }
 .post-type-horseman_product tr:hover .hm-card-word {
 	letter-spacing: 0;

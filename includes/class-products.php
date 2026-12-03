@@ -52,9 +52,10 @@ final class Products {
 		switch ( $column ) {
 			case 'horseman_image':
 				$tint  = Product_View::tint( $post_id );
-				$style = $tint ? sprintf( '--horseman-stage:%s;--horseman-ink:%s', $tint['stage'], $tint['ink'] ) : '';
+				$style = ! empty( $tint['stage'] ) ? sprintf( '--horseman-stage:%s;--horseman-ink:%s', $tint['stage'], $tint['ink'] ) : '';
 				printf(
-					'<a class="hm-card-stage" href="%s" style="%s" tabindex="-1" aria-hidden="true"><span class="hm-card-word">%s</span>%s</a>',
+					'<a class="hm-card-stage" data-photo="%s" href="%s" style="%s" tabindex="-1" aria-hidden="true"><span class="hm-card-word">%s</span>%s</a>',
+					empty( $tint['cutout'] ) ? 'print' : 'cutout',
 					esc_url( get_permalink( $post_id ) ),
 					esc_attr( $style ),
 					esc_html( get_the_title( $post_id ) ),

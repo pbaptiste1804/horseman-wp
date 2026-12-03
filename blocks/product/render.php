@@ -36,16 +36,17 @@ wp_enqueue_style( 'horseman-product-page' );
 $horseman_d      = $horseman_data;
 $horseman_images = $horseman_d['images'];
 $horseman_style  = '';
-if ( $horseman_d['tint'] ) {
+if ( ! empty( $horseman_d['tint']['stage'] ) ) {
 	$horseman_style = sprintf( '--horseman-stage:%s;--horseman-ink:%s;', $horseman_d['tint']['stage'], $horseman_d['tint']['ink'] );
 }
+$horseman_photo = empty( $horseman_d['tint']['cutout'] ) ? 'print' : 'cutout';
 $horseman_price = \Horseman\Product_View::price_label( $horseman_d );
 $horseman_desc  = trim( (string) get_post_field( 'post_content', $horseman_post_id ) );
 $horseman_total = count( $horseman_images );
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'horseman-page-wrap' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 <horseman-product product="<?php echo esc_attr( $horseman_d['id'] ); ?>" layout="page" <?php echo \Horseman\Blocks::element_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
-<article class="hm-page" data-horseman-page style="<?php echo esc_attr( $horseman_style ); ?>">
+<article class="hm-page" data-horseman-page data-photo="<?php echo esc_attr( $horseman_photo ); ?>" style="<?php echo esc_attr( $horseman_style ); ?>">
 
 	<section class="hm-stage" aria-roledescription="<?php esc_attr_e( 'gallery', 'horseman' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: product name */ __( 'Photos of %s', 'horseman' ), $horseman_d['name'] ) ); ?>">
 		<p class="hm-stage__word" aria-hidden="true"><?php echo esc_html( $horseman_d['name'] ); ?></p>

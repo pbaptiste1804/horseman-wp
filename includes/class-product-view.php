@@ -176,7 +176,7 @@ final class Product_View {
 	 * same hue. Near-grey photos (black hair on white, for example) get the
 	 * warm default instead of a dull grey.
 	 *
-	 * @return array{stage:string,ink:string}|array{}
+	 * @return array{stage?:string,ink?:string,cutout?:bool}
 	 */
 	public static function tint( int $post_id ): array {
 		$thumb = (int) get_post_thumbnail_id( $post_id );
@@ -184,8 +184,8 @@ final class Product_View {
 			return array();
 		}
 		$cached = get_post_meta( $post_id, self::TINT_META, true );
-		if ( is_array( $cached ) && ( $cached['from'] ?? 0 ) === $thumb ) {
-			return array_intersect_key( $cached, array_flip( array( 'stage', 'ink' ) ) );
+		if ( is_array( $cached ) && ( $cached['from'] ?? 0 ) === $thumb && array_key_exists( 'cutout', $cached ) ) {
+			return array_intersect_key( $cached, array_flip( array( 'stage', 'ink', 'cutout' ) ) );
 		}
 		$tint = self::sample( $thumb );
 		update_post_meta( $post_id, self::TINT_META, $tint + array( 'from' => $thumb ) );
@@ -204,6 +204,14 @@ final class Product_View {
 		$n     = 24;
 		$small = imagecreatetruecolor( $n, $n );
 		imagecopyresampled( $small, $src, 0, 0, 0, 0, $n, $n, imagesx( $src ), imagesy( $src ) );
+		// A photo on a white studio background can melt into the stage.
+		$cutout = true;
+		foreach ( array( array( 0, 0 ), array( $n - 1, 0 ), array( 0, $n - 1 ), array( $n - 1, $n - 1 ) ) as $corner ) {
+			$c = imagecolorat( $small, $corner[0], $corner[1] );
+			if ( min( ( $c >> 16 ) & 255, ( $c >> 8 ) & 255, $c & 255 ) < 236 ) {
+				$cutout = false;
+			}
+		}
 		$r = 0;
 		$g = 0;
 		$b = 0;
@@ -227,16 +235,17 @@ final class Product_View {
 			}
 		}
 		if ( ! $w ) {
-			return array();
+			return array( 'cutout' => $cutout );
 		}
 		list( $h, $s ) = self::hsl( $r / $w, $g / $w, $b / $w );
 		if ( $s < 0.14 ) {
-			return array();
+			return array( 'cutout' => $cutout );
 		}
 		$s = min( $s, 0.55 );
 		return array(
-			'stage' => sprintf( 'hsl(%d %d%% 93%%)', $h, round( $s * 70 ) ),
-			'ink'   => sprintf( 'hsl(%d %d%% 20%%)', $h, round( $s * 100 ) ),
+			'stage'  => sprintf( 'hsl(%d %d%% 93%%)', $h, round( $s * 70 ) ),
+			'ink'    => sprintf( 'hsl(%d %d%% 20%%)', $h, round( $s * 100 ) ),
+			'cutout' => $cutout,
 		);
 	}
 
