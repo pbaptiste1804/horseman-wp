@@ -84,11 +84,20 @@
 		}
 	};
 	const listOf = ( raw ) => ( raw || '' ).split( /[\s,]+/ ).filter( ( c ) => /^[A-Z]{3}$/.test( c ) );
+	// Currencies without cents: the engine sends 15000 for 15,000 XAF.
+	const ZERO_DECIMAL = new Set( [ 'BIF', 'CLP', 'DJF', 'GNF', 'HUF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'TWD', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF' ] );
 	const formatMoney = ( amount, currency, lang ) => {
+		const zero = ZERO_DECIMAL.has( currency );
+		const value = zero ? amount : amount / 100;
 		try {
-			return new Intl.NumberFormat( lang || undefined, { style: 'currency', currency } ).format( amount / 100 );
+			const opts = { style: 'currency', currency };
+			if ( zero ) {
+				opts.minimumFractionDigits = 0;
+				opts.maximumFractionDigits = 0;
+			}
+			return new Intl.NumberFormat( lang || undefined, opts ).format( value );
 		} catch {
-			return `${ ( amount / 100 ).toFixed( 2 ) } ${ currency }`;
+			return `${ value.toFixed( zero ? 0 : 2 ) } ${ currency }`;
 		}
 	};
 

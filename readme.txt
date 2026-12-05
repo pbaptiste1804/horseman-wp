@@ -4,7 +4,7 @@ Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,9 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.4.2 =
+* Prices in currencies without cents, such as the CFA franc (XAF, XOF) and the yen, show the right amount: 15,000 XAF, not 150.
 
 = 0.4.1 =
 * Checkout sends the site's language, so Horseman's pay page and renewal emails speak French, Spanish, German, Haitian Creole or English to match.

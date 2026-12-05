@@ -230,12 +230,21 @@ final class Product_View {
 		);
 	}
 
+	/** Currencies without cents: the engine sends 15000 for 15,000 XAF. */
+	const ZERO_DECIMAL = array( 'BIF', 'CLP', 'DJF', 'GNF', 'HUF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'TWD', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF' );
+
+	/** Turn an amount in the currency's smallest unit into a decimal number. */
+	public static function major( int $minor, string $currency ): float {
+		return in_array( strtoupper( $currency ), self::ZERO_DECIMAL, true ) ? (float) $minor : $minor / 100;
+	}
+
 	/** Format minor units for display. The browser re-formats with Intl. */
 	public static function money( ?int $minor, string $currency ): string {
 		if ( null === $minor ) {
 			return '';
 		}
-		$amount  = number_format_i18n( $minor / 100, 0 === $minor % 100 ? 0 : 2 );
+		$value   = self::major( $minor, $currency );
+		$amount  = number_format_i18n( $value, floor( $value ) === $value ? 0 : 2 );
 		$symbols = array(
 			'USD' => '$',
 			'EUR' => '€',

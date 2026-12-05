@@ -98,7 +98,8 @@ final class Products {
 		}
 		$currency = strtoupper( (string) ( $listing['currency'] ?? 'USD' ) );
 		$fmt      = static function ( $minor ) use ( $currency ): string {
-			$amount = number_format_i18n( ( (int) $minor ) / 100, 2 );
+			$value  = Product_View::major( (int) $minor, $currency );
+			$amount = number_format_i18n( $value, floor( $value ) === $value && in_array( $currency, Product_View::ZERO_DECIMAL, true ) ? 0 : 2 );
 			return 'USD' === $currency ? '$' . $amount : $amount . ' ' . $currency;
 		};
 		$min = (int) $listing['price_min'];
