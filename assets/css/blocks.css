@@ -18,3 +18,31 @@ horseman-checkout {
 	margin: 0;
 	color: color-mix(in srgb, currentColor 65%, transparent);
 }
+/* Currency picker: a plain labelled select that takes the theme's type. */
+.hm-currency {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	font: inherit;
+}
+.hm-currency label {
+	font-weight: 600;
+}
+.hm-currency select {
+	font: inherit;
+	min-block-size: 2.75rem;
+	padding-inline: 0.75rem;
+	border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+	border-radius: 0.5rem;
+	background: transparent;
+	color: inherit;
+}
+.hm-currency select:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: 2px;
+}
+.hm-currency--page {
+	margin-block: 0.75rem 0.25rem;
+}

@@ -1,20 +1,22 @@
 === Horseman ===
 Contributors: gatorgeeks
-Tags: ecommerce, checkout, product, cart, stripe
+Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.2
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Product, cart, checkout and shop blocks for your store, powered by Horseman. Payments go straight to your own Stripe account.
+Sell in over 135 currencies at prices you set, with product, cart, checkout and shop blocks. Payments go to your own Stripe, Paystack or PayPal.
 
 == Description ==
 
-Horseman is a commerce engine that runs as a service. This plugin connects your WordPress site to your Horseman store and adds four blocks: Product, Cart, Checkout and Shop.
+Horseman is a commerce engine that runs as a service. This plugin connects your WordPress site to your Horseman store and adds five blocks: Product, Cart, Checkout, Shop and Currency.
 
-* Payments go straight to your own Stripe account. Horseman never holds your money.
+* Payments go straight to your own Stripe, Paystack or PayPal account. Horseman never holds your money.
+* Sell in over 135 currencies through Stripe, plus naira, cedi, shilling, rand and CFA franc through Paystack, at prices you set. Shoppers pick their currency with the Currency block or on the product page.
+* Each payment account takes only the currencies it supports, and shoppers see the ways to pay that fit their currency.
 * The plugin is small. It loads its script only on pages that show a Horseman block.
 * Products appear as normal WordPress pages, so your theme, sitemaps and SEO plugin see them. Product pages are complete without JavaScript.
 * Prices and stock are checked live, and every cart and checkout is priced again on Horseman, so a shopper never pays an out-of-date price.
@@ -29,7 +31,7 @@ This plugin connects your site to the Horseman service, run by GatorGeeks, to sh
 **Horseman API (https://api.horsemn.com)**
 
 * When a visitor opens a page with a Horseman block, their browser asks the Horseman API for the product's price and stock, using your store's publishable key.
-* When a shopper adds something to the cart, their browser sends the product, the option they chose and the quantity. A cart number is kept in the browser's local storage so the cart is still there when they come back.
+* When a shopper adds something to the cart, their browser sends the product, the option they chose, the quantity and the currency they picked. A cart number and the chosen currency are kept in the browser's local storage so the cart is still there when they come back.
 * When a shopper checks out, their browser sends the cart and the address of the page to return to after paying.
 * When you press "Test connection" on the settings screen, your site sends your store ID and secret key to the Horseman API to check them, along with the plugin's version.
 * When you press "Send to Horseman" under Get help on the settings screen, your site sends your message, the email address you entered, your site's address, its WordPress, PHP, theme and plugin versions, and the last connection test error, so Horseman support can answer. These two buttons are the only requests your server makes on its own.
@@ -39,22 +41,27 @@ This plugin connects your site to the Horseman service, run by GatorGeeks, to sh
 
 * When you change a product in Horseman, Horseman sends its name, summary, prices, options and stock to this site's sync address so the product page stays up to date. Each request is signed with your sync signing secret and refused if the signature does not match or was already used.
 
-**Stripe (https://checkout.stripe.com)**
+**Payment processors: Stripe, Paystack and PayPal**
 
-* At checkout the shopper is sent to Stripe's checkout page for your own Stripe account. Stripe collects their payment details, email and billing address. Card details never pass through this site or through Horseman.
+* At checkout the shopper is sent to the checkout page of your own Stripe (https://checkout.stripe.com), Paystack (https://checkout.paystack.com) or PayPal (https://www.paypal.com) account. When more than one of your accounts takes the shopper's currency, they first choose on Horseman's pay page (https://api.horsemn.com/pay/), which asks for their email for the receipt. The processor collects their payment details, email and billing address. Card details never pass through this site or through Horseman.
 
 Horseman terms of service: https://horsemn.com/terms/
 Horseman privacy policy: https://horsemn.com/privacy/
 Stripe terms of service: https://stripe.com/legal
 Stripe privacy policy: https://stripe.com/privacy
+Paystack terms of service: https://paystack.com/terms
+Paystack privacy policy: https://paystack.com/privacy/merchant
+PayPal terms of service: https://www.paypal.com/legalhub/home
+PayPal privacy policy: https://www.paypal.com/myaccount/privacy/privacyhub
 
 == Installation ==
 
 1. Install and activate the plugin.
 2. Go to Horseman in your dashboard and add your store ID, publishable key, secret key and sync signing secret from your Horseman dashboard (https://app.horsemn.com).
 3. Press "Test connection".
-4. Add the Horseman Product, Cart, Checkout or Shop block to any page, or open a synced product page.
-5. Under Settings > Privacy, add the suggested Horseman text to your privacy policy.
+4. To sell in more than one currency, list the currencies under Horseman > Connect, main currency first, and give your products a price in each one in Horseman.
+5. Add the Horseman Product, Cart, Checkout, Shop or Currency block to any page, or open a synced product page.
+6. Under Settings > Privacy, add the suggested Horseman text to your privacy policy.
 
 == Frequently Asked Questions ==
 
@@ -64,7 +71,11 @@ Yes. The blocks show products and take orders from your Horseman store. During t
 
 = Which payment processors work? =
 
-Stripe today. Payments go to your own Stripe account, which you connect in Horseman.
+Stripe, Paystack and PayPal. Payments go to your own accounts, which you connect in Horseman. Each account takes only the currencies it supports.
+
+= Which currencies can I sell in? =
+
+Any currency one of your payment accounts takes: over 135 through Stripe, plus naira, cedi, shilling, rand and CFA franc through Paystack. You set the price in each currency yourself, so nothing is converted at checkout.
 
 = How do I get help? =
 
@@ -87,6 +98,13 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.3.0 =
+* Currencies: list the currencies buyers can choose under Horseman > Connect, main currency first. Product pages show a currency picker, and a new Currency block puts one anywhere, such as your header.
+* Prices, carts and checkout follow the shopper's currency. Items without a price in that currency say so. Switching currency moves the cart with it.
+* Shop cards show prices in the chosen currency.
+* After a bank transfer or mobile money payment that is still on its way, the product page tells the shopper so.
+* The readme and settings screen name Paystack and PayPal beside Stripe.
 
 = 0.2.2 =
 * Get help: send a message to Horseman support from the settings screen. Your site's details and any connection error are attached for you, and a failed Test connection fills in the message.

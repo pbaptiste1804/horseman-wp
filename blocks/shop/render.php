@@ -120,7 +120,7 @@ $horseman_total = (int) $horseman_query->found_posts;
 							<?php endif; ?>
 							<h2 class="hm-card__name"><?php echo esc_html( $horseman_c['name'] ); ?></h2>
 							<?php if ( '' !== $horseman_c['price'] ) : ?>
-								<p class="hm-card__price"><?php echo esc_html( $horseman_c['price'] ); ?></p>
+								<p class="hm-card__price" data-hm-prices="<?php echo esc_attr( wp_json_encode( $horseman_c['prices'] ) ); ?>" data-hm-from="<?php esc_attr_e( 'From %s', 'horseman' ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment ?>"><?php echo esc_html( $horseman_c['price'] ); ?></p>
 							<?php endif; ?>
 							<?php if ( $horseman_c['options'] ) : ?>
 								<p class="hm-card__options"><?php echo esc_html( implode( ' · ', $horseman_c['options'] ) ); ?></p>

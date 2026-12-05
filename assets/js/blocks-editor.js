@@ -129,4 +129,10 @@
 			);
 		}
 	} );
+
+	registerBlockType( 'horseman/currency', {
+		edit: function ( props ) {
+			return preview( props, __( 'Horseman Currency', 'horseman' ), __( 'Shoppers choose the currency they pay in. Shows only when you list more than one currency under Horseman > Connect.', 'horseman' ) );
+		}
+	} );
 } )( window.wp );

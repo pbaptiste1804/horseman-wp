@@ -76,6 +76,7 @@ $horseman_total = count( $horseman_images );
 				<p class="hm-eyebrow"><?php echo esc_html( $horseman_d['collection'] ); ?></p>
 			<?php endif; ?>
 			<h1 class="hm-title" id="hm-title-<?php echo (int) $horseman_post_id; ?>"><?php echo esc_html( $horseman_d['name'] ); ?></h1>
+			<?php echo \Horseman\Blocks::currency_picker( 'hm-currency--page' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in currency_picker(). ?>
 			<p class="hm-price" data-price aria-live="polite">
 				<span data-price-now><?php echo esc_html( $horseman_price ); ?></span>
 				<s data-price-was hidden></s>
@@ -88,6 +89,8 @@ $horseman_total = count( $horseman_images );
 				data-label-add="<?php esc_attr_e( 'Add to cart', 'horseman' ); ?>"
 				data-label-buy="<?php esc_attr_e( 'Buy now', 'horseman' ); ?>"
 				data-label-paid="<?php esc_attr_e( 'Payment received. Thank you for your order!', 'horseman' ); ?>"
+				data-label-pending="<?php esc_attr_e( 'Your payment is on its way. Bank transfers and mobile money can take a few minutes, and the store confirms your order when it arrives.', 'horseman' ); ?>"
+				data-label-not-sold="<?php esc_attr_e( 'Not sold in %s', 'horseman' ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment ?>"
 				data-label-choose="<?php esc_attr_e( 'Choose your options', 'horseman' ); ?>"
 				data-label-unavailable="<?php esc_attr_e( 'Not available in this combination', 'horseman' ); ?>"
 				data-label-na="<?php esc_attr_e( '(not available with your other choices)', 'horseman' ); ?>"
@@ -158,7 +161,7 @@ $horseman_total = count( $horseman_images );
 		<button type="button" class="hm-bar__add" data-bar-add><?php echo esc_html( $horseman_d['options'] ? __( 'Choose your options', 'horseman' ) : __( 'Buy now', 'horseman' ) ); ?></button>
 	</div>
 
-	<script type="application/json" data-horseman-snapshot><?php echo wp_json_encode( array_intersect_key( $horseman_d, array_flip( array( 'id', 'currency', 'price_min', 'price_max', 'base_price', 'options', 'variants', 'images' ) ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?></script>
+	<script type="application/json" data-horseman-snapshot><?php echo wp_json_encode( array_intersect_key( $horseman_d, array_flip( array( 'id', 'currency', 'price_min', 'price_max', 'base_price', 'base_prices', 'options', 'variants', 'images' ) ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ); ?></script>
 </article>
 </horseman-product>
 </div>

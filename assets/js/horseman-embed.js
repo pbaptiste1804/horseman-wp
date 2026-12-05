@@ -8,6 +8,7 @@
  *   key    publishable key (safe in the browser)
  *   api    service address, default https://api.horsemn.com
  *   lang   two-letter language code
+ *   currencies  currencies buyers can choose, main first ("USD NGN EUR")
  *
  * Styling: set the --horseman-* custom properties on the element, or target
  * the exposed parts, for example horseman-product::part(button).
@@ -16,13 +17,15 @@
 	'use strict';
 
 	const CART_KEY = 'horseman-cart';
+	const CART_CURRENCY_KEY = 'horseman-cart-currency';
+	const CURRENCY_KEY = 'horseman-currency';
 
 	const STRINGS = {
-		en: { add: 'Add to cart', buy: 'Buy now', checkout: 'Checkout', empty: 'Your cart is empty.', total: 'Total', remove: 'Remove', notConnected: 'This store is not connected to Horseman yet.', error: 'Something went wrong. Please try again.', qty: 'Quantity', added: 'Added to your cart.', paying: 'Taking you to payment…' },
-		fr: { add: 'Ajouter au panier', buy: 'Acheter', checkout: 'Paiement', empty: 'Votre panier est vide.', total: 'Total', remove: 'Retirer', notConnected: 'Cette boutique n’est pas encore reliée à Horseman.', error: 'Une erreur est survenue. Veuillez réessayer.', qty: 'Quantité', added: 'Ajouté au panier.', paying: 'Redirection vers le paiement…' },
-		es: { add: 'Añadir al carrito', buy: 'Comprar', checkout: 'Pagar', empty: 'Tu carrito está vacío.', total: 'Total', remove: 'Quitar', notConnected: 'Esta tienda aún no está conectada a Horseman.', error: 'Algo salió mal. Inténtalo de nuevo.', qty: 'Cantidad', added: 'Añadido al carrito.', paying: 'Te llevamos al pago…' },
-		de: { add: 'In den Warenkorb', buy: 'Jetzt kaufen', checkout: 'Zur Kasse', empty: 'Ihr Warenkorb ist leer.', total: 'Summe', remove: 'Entfernen', notConnected: 'Dieser Shop ist noch nicht mit Horseman verbunden.', error: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', qty: 'Menge', added: 'Zum Warenkorb hinzugefügt.', paying: 'Weiter zur Zahlung…' },
-		ht: { add: 'Mete nan panye', buy: 'Achte kounye a', checkout: 'Peye', empty: 'Panye w vid.', total: 'Total', remove: 'Retire', notConnected: 'Magazen sa a poko konekte ak Horseman.', error: 'Gen yon pwoblèm. Tanpri eseye ankò.', qty: 'Kantite', added: 'Li nan panye w.', paying: 'N ap mennen w al peye…' }
+		en: { add: 'Add to cart', buy: 'Buy now', checkout: 'Checkout', empty: 'Your cart is empty.', total: 'Total', remove: 'Remove', notConnected: 'This store is not connected to Horseman yet.', error: 'Something went wrong. Please try again.', qty: 'Quantity', added: 'Added to your cart.', paying: 'Taking you to payment…', notSold: 'Not sold in %s' },
+		fr: { add: 'Ajouter au panier', buy: 'Acheter', checkout: 'Paiement', empty: 'Votre panier est vide.', total: 'Total', remove: 'Retirer', notConnected: 'Cette boutique n’est pas encore reliée à Horseman.', error: 'Une erreur est survenue. Veuillez réessayer.', qty: 'Quantité', added: 'Ajouté au panier.', paying: 'Redirection vers le paiement…', notSold: 'Non vendu en %s' },
+		es: { add: 'Añadir al carrito', buy: 'Comprar', checkout: 'Pagar', empty: 'Tu carrito está vacío.', total: 'Total', remove: 'Quitar', notConnected: 'Esta tienda aún no está conectada a Horseman.', error: 'Algo salió mal. Inténtalo de nuevo.', qty: 'Cantidad', added: 'Añadido al carrito.', paying: 'Te llevamos al pago…', notSold: 'No se vende en %s' },
+		de: { add: 'In den Warenkorb', buy: 'Jetzt kaufen', checkout: 'Zur Kasse', empty: 'Ihr Warenkorb ist leer.', total: 'Summe', remove: 'Entfernen', notConnected: 'Dieser Shop ist noch nicht mit Horseman verbunden.', error: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', qty: 'Menge', added: 'Zum Warenkorb hinzugefügt.', paying: 'Weiter zur Zahlung…', notSold: 'Nicht in %s erhältlich' },
+		ht: { add: 'Mete nan panye', buy: 'Achte kounye a', checkout: 'Peye', empty: 'Panye w vid.', total: 'Total', remove: 'Retire', notConnected: 'Magazen sa a poko konekte ak Horseman.', error: 'Gen yon pwoblèm. Tanpri eseye ankò.', qty: 'Kantite', added: 'Li nan panye w.', paying: 'N ap mennen w al peye…', notSold: 'Pa vann an %s' }
 	};
 
 	const SHARED_CSS = `
@@ -54,9 +57,38 @@
 		get() {
 			try { return localStorage.getItem( CART_KEY ) || ''; } catch { return ''; }
 		},
-		set( id ) {
-			try { localStorage.setItem( CART_KEY, id ); } catch { /* ignore */ }
+		currency() {
+			try { return localStorage.getItem( CART_CURRENCY_KEY ) || ''; } catch { return ''; }
+		},
+		set( id, currency ) {
+			try {
+				localStorage.setItem( CART_KEY, id );
+				if ( currency ) { localStorage.setItem( CART_CURRENCY_KEY, currency ); }
+			} catch { /* ignore */ }
 			document.dispatchEvent( new CustomEvent( 'horseman:cart-changed' ) );
+		}
+	};
+
+	/* The currency the shopper picked, if the store offers more than one.
+	 * The first currency in the list is the store's main one. */
+	const currencyStore = {
+		get( list ) {
+			if ( ! list.length ) { return ''; }
+			let saved = '';
+			try { saved = localStorage.getItem( CURRENCY_KEY ) || ''; } catch { /* ignore */ }
+			return list.includes( saved ) ? saved : list[ 0 ];
+		},
+		set( code ) {
+			try { localStorage.setItem( CURRENCY_KEY, code ); } catch { /* ignore */ }
+			document.dispatchEvent( new CustomEvent( 'horseman:currency-changed', { detail: { currency: code } } ) );
+		}
+	};
+	const listOf = ( raw ) => ( raw || '' ).split( /[\s,]+/ ).filter( ( c ) => /^[A-Z]{3}$/.test( c ) );
+	const formatMoney = ( amount, currency, lang ) => {
+		try {
+			return new Intl.NumberFormat( lang || undefined, { style: 'currency', currency } ).format( amount / 100 );
+		} catch {
+			return `${ ( amount / 100 ).toFixed( 2 ) } ${ currency }`;
 		}
 	};
 
@@ -101,11 +133,16 @@
 		}
 
 		money( amount, currency ) {
-			try {
-				return new Intl.NumberFormat( this.getAttribute( 'lang' ) || undefined, { style: 'currency', currency } ).format( amount / 100 );
-			} catch {
-				return `${ ( amount / 100 ).toFixed( 2 ) } ${ currency }`;
-			}
+			return formatMoney( amount, currency, this.getAttribute( 'lang' ) );
+		}
+
+		get currencies() {
+			return listOf( this.getAttribute( 'currencies' ) );
+		}
+
+		/* The shopper's currency, or '' when the store sells in one only. */
+		get currency() {
+			return currencyStore.get( this.currencies );
 		}
 
 		message( text ) {
@@ -123,15 +160,37 @@
 
 		async ensureCart() {
 			let id = cartStore.get();
+			const cur = this.currency;
+			if ( id && cur && cartStore.currency() !== cur ) {
+				id = await this.moveCart( id, cur );
+			}
 			if ( ! id ) {
-				const cart = await this.api( '/carts', { method: 'POST', body: '{}' } );
+				const cart = await this.api( '/carts', { method: 'POST', body: JSON.stringify( cur ? { currency: cur } : {} ) } );
 				id = cart.id;
-				cartStore.set( id );
+				cartStore.set( id, cart.currency );
 			}
 			return id;
 		}
 
+		/* A cart has one currency. When the shopper switches, start a cart in
+		 * the new currency with the same items; items without a price in it
+		 * show as unavailable there. */
+		async moveCart( oldId, cur ) {
+			let old;
+			try { old = await this.api( `/carts/${ encodeURIComponent( oldId ) }` ); } catch { return ''; }
+			if ( old.currency === cur ) { cartStore.set( old.id, cur ); return old.id; }
+			const cart = await this.api( '/carts', { method: 'POST', body: JSON.stringify( { currency: cur } ) } );
+			for ( const l of old.lines || [] ) {
+				try {
+					await this.api( `/carts/${ encodeURIComponent( cart.id ) }/lines`, { method: 'POST', body: JSON.stringify( { variant: l.variant, quantity: l.quantity } ) } );
+				} catch { /* not sold in this currency */ }
+			}
+			cartStore.set( cart.id, cur );
+			return cart.id;
+		}
+
 		async goToCheckout( body ) {
+			if ( body.lines && this.currency ) { body = { ...body, currency: this.currency }; }
 			const checkout = await this.api( '/checkouts', { method: 'POST', body: JSON.stringify( { ...body, return_url: location.href } ) } );
 			if ( checkout && checkout.url ) {
 				location.assign( checkout.url );
@@ -183,7 +242,35 @@
 			const L = form.dataset;
 
 			const money = ( v ) => ( v === null || v === undefined ) ? '' : this.money( v, data.currency );
-			const fromLabel = () => data.price_min === data.price_max ? money( data.price_min ) : ( L.labelFrom || 'From %s' ).replace( '%s', money( data.price_min ) );
+			const fromLabel = () => {
+				if ( data.price_min === null ) { return ( L.labelNotSold || '%s' ).replace( '%s', data.currency ); }
+				return data.price_min === data.price_max ? money( data.price_min ) : ( L.labelFrom || 'From %s' ).replace( '%s', money( data.price_min ) );
+			};
+
+			// Prices per currency. this.base keeps the main-currency figures;
+			// applyCurrency() rewrites data for the shopper's currency.
+			const main = data.currency;
+			this.base = {
+				variants: data.variants.map( ( v ) => ( { ...v, prices: v.prices || {} } ) ),
+				price: data.base_price,
+				prices: data.base_prices || {}
+			};
+			const applyCurrency = () => {
+				const cur = this.currency || main;
+				const b = this.base;
+				data.currency = cur;
+				data.variants.forEach( ( v, i ) => {
+					const bv = b.variants[ i ];
+					const p = cur === main ? bv.price : ( bv.prices[ cur ] ?? null );
+					v.price = p;
+					v.compare = cur === main ? bv.compare : null;
+					v.in_stock = bv.in_stock && p !== null;
+				} );
+				data.base_price = cur === main ? b.price : ( b.prices[ cur ] ?? null );
+				const all = data.variants.length ? data.variants.map( ( v ) => v.price ).filter( ( p ) => p !== null ) : ( data.base_price === null ? [] : [ data.base_price ] );
+				data.price_min = all.length ? Math.min( ...all ) : null;
+				data.price_max = all.length ? Math.max( ...all ) : null;
+			};
 
 			const chosen = () => {
 				const out = {};
@@ -231,6 +318,7 @@
 			};
 
 			const update = () => {
+				applyCurrency();
 				markAvailability();
 				const v = current();
 				let ready = false;
@@ -328,9 +416,13 @@
 
 			this.wireStage( page );
 			update();
-			// Back from a paid checkout: thank the buyer.
-			if ( new URLSearchParams( location.search ).get( 'horseman_status' ) === 'paid' && L.labelPaid ) {
+			document.addEventListener( 'horseman:currency-changed', () => { note.textContent = ''; update(); } );
+			// Back from checkout: thank the buyer, or say a transfer is on its way.
+			const back = new URLSearchParams( location.search ).get( 'horseman_status' );
+			if ( back === 'paid' && L.labelPaid ) {
 				note.textContent = L.labelPaid;
+			} else if ( back === 'pending' && L.labelPending ) {
+				note.textContent = L.labelPending;
 			}
 			this.refreshLive( update );
 		}
@@ -374,14 +466,19 @@
 			try {
 				const live = await this.api( `/products/${ encodeURIComponent( this.data.id ) }` );
 				const byId = new Map( ( live.variants || [] ).map( ( v ) => [ String( v.id ), v ] ) );
-				this.data.variants.forEach( ( v ) => {
+				this.base.variants.forEach( ( v ) => {
 					const l = byId.get( v.id );
 					if ( l ) {
 						v.price = l.price;
 						v.compare = l.compare_at_price || null;
+						v.prices = l.prices || {};
 						v.in_stock = l.in_stock !== false;
 					}
 				} );
+				if ( ! this.data.variants.length && live.variants && live.variants[ 0 ] ) {
+					this.base.price = live.variants[ 0 ].price;
+					this.base.prices = live.variants[ 0 ].prices || {};
+				}
 				update();
 			} catch {
 				// Keep the synced snapshot; checkout re-prices on the server anyway.
@@ -436,7 +533,13 @@
 			row.append( qtyLabel );
 
 			const current = () => variants.find( ( v ) => v.id === variantSelect?.value ) || variants[ 0 ] || p;
-			const showPrice = () => { const v = current(); price.textContent = this.money( v.price, v.currency || p.currency ); };
+			const showPrice = () => {
+				const v = current();
+				const cur = this.currency || p.currency;
+				const amount = cur === p.currency ? v.price : ( v.prices || {} )[ cur ];
+				price.textContent = amount === undefined || amount === null ? t.notSold.replace( '%s', cur ) : this.money( amount, cur );
+			};
+			document.addEventListener( 'horseman:currency-changed', showPrice );
 			variantSelect?.addEventListener( 'change', showPrice );
 			showPrice();
 
@@ -500,11 +603,13 @@
 		connectedCallback() {
 			this.refresh = () => this.load();
 			document.addEventListener( 'horseman:cart-changed', this.refresh );
+			document.addEventListener( 'horseman:currency-changed', this.refresh );
 			this.load();
 		}
 
 		disconnectedCallback() {
 			document.removeEventListener( 'horseman:cart-changed', this.refresh );
+			document.removeEventListener( 'horseman:currency-changed', this.refresh );
 		}
 
 		async load() {
@@ -512,7 +617,13 @@
 			const id = cartStore.get();
 			if ( ! id ) { this.message( this.t.empty ); return; }
 			try {
-				this.render( await this.api( `/carts/${ encodeURIComponent( id ) }` ) );
+				let cart = await this.api( `/carts/${ encodeURIComponent( id ) }` );
+				const cur = this.currency;
+				if ( cur && cart.currency !== cur ) {
+					const moved = await this.moveCart( id, cur ); // fires cart-changed, which loads again
+					if ( moved ) { return; }
+				}
+				this.render( cart );
 			} catch {
 				this.message( this.t.error );
 			}
@@ -651,4 +762,41 @@
 	define( 'horseman-cart', HorsemanCart );
 	define( 'horseman-checkout', HorsemanCheckout );
 	define( 'horseman-shop', HorsemanShop );
+
+	/* Currency pickers and shop prices. Pickers are plain selects printed
+	 * by the plugin; the first option is the store's main currency. */
+	const wireCurrency = () => {
+		const pickers = [ ...document.querySelectorAll( 'select[data-hm-currency]' ) ];
+		const list = pickers.length ? [ ...pickers[ 0 ].options ].map( ( o ) => o.value ) : listOf( document.querySelector( '[currencies]' )?.getAttribute( 'currencies' ) );
+		if ( list.length < 2 ) { return; }
+		const lang = document.documentElement.lang || undefined;
+		let names = null;
+		try { names = new Intl.DisplayNames( lang ? [ lang ] : undefined, { type: 'currency' } ); } catch { /* code only */ }
+		const show = () => {
+			const cur = currencyStore.get( list );
+			pickers.forEach( ( s ) => { s.value = cur; } );
+			document.querySelectorAll( '[data-hm-prices]' ).forEach( ( el ) => {
+				let ranges = {};
+				try { ranges = JSON.parse( el.dataset.hmPrices ); } catch { /* keep server text */ }
+				if ( ! el.dataset.hmDefault ) { el.dataset.hmDefault = el.textContent; }
+				const r = ranges[ cur ];
+				if ( ! r ) { el.textContent = cur === list[ 0 ] ? el.dataset.hmDefault : ( STRINGS[ ( lang || 'en' ).slice( 0, 2 ) ] || STRINGS.en ).notSold.replace( '%s', cur ); return; }
+				const low = formatMoney( r[ 0 ], cur, lang );
+				el.textContent = r[ 0 ] === r[ 1 ] ? low : ( el.dataset.hmFrom || 'From %s' ).replace( '%s', low );
+			} );
+		};
+		pickers.forEach( ( s ) => {
+			if ( names ) {
+				[ ...s.options ].forEach( ( o ) => { const n = names.of( o.value ); if ( n && n !== o.value ) { o.textContent = `${ o.value } · ${ n }`; } } );
+			}
+			s.addEventListener( 'change', () => currencyStore.set( s.value ) );
+		} );
+		document.addEventListener( 'horseman:currency-changed', show );
+		show();
+	};
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', wireCurrency );
+	} else {
+		wireCurrency();
+	}
 } )();

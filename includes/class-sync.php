@@ -78,6 +78,22 @@ final class Sync {
 	 * page. Prices here are for showing only; carts and checkout always
 	 * re-price on Horseman.
 	 */
+	/**
+	 * Prices in other currencies: array( 'NGN' => 3500000 ), minor units.
+	 *
+	 * @param mixed $raw Prices as sent by Horseman.
+	 */
+	private static function prices( $raw ): array {
+		$out = array();
+		foreach ( (array) $raw as $code => $amount ) {
+			$code = strtoupper( (string) $code );
+			if ( preg_match( '/^[A-Z]{3}$/', $code ) && is_numeric( $amount ) && $amount >= 0 ) {
+				$out[ $code ] = (int) $amount;
+			}
+		}
+		return $out;
+	}
+
 	private static function snapshot( array $product, int $post_id = 0 ): array {
 		// Photos live in the WordPress media library. Keep the gallery and the
 		// per-variant photos this post already has; the engine sends image URLs only.
@@ -107,6 +123,7 @@ final class Sync {
 				'options'          => $opts,
 				'price'            => isset( $v['price'] ) ? (int) $v['price'] : null,
 				'compare_at_price' => isset( $v['compare_at_price'] ) ? (int) $v['compare_at_price'] : null,
+				'prices'           => self::prices( $v['prices'] ?? array() ),
 				'in_stock'         => false !== ( $v['in_stock'] ?? true ),
 				'image'            => $old_image[ sanitize_text_field( (string) ( $v['id'] ?? '' ) ) ] ?? 0,
 			);
@@ -115,6 +132,7 @@ final class Sync {
 			'currency'   => sanitize_key( (string) ( $product['currency'] ?? 'usd' ) ),
 			'collection' => sanitize_text_field( (string) ( $product['collection'] ?? '' ) ),
 			'price'      => isset( $product['price'] ) ? (int) $product['price'] : '',
+			'prices'     => self::prices( $product['prices'] ?? array() ),
 			'options'    => $options,
 			'variants'   => $variants,
 			'gallery'    => array_map( 'intval', (array) ( $old['gallery'] ?? array() ) ),

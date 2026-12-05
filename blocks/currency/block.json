@@ -1,0 +1,14 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "horseman/currency",
+	"title": "Horseman Currency",
+	"category": "widgets",
+	"icon": "money-alt",
+	"description": "Lets shoppers choose the currency they pay in. Shows only when your store sells in more than one currency.",
+	"textdomain": "horseman",
+	"supports": { "html": false, "align": [ "left", "right", "center" ] },
+	"editorScript": "horseman-blocks-editor",
+	"editorStyle": "horseman-blocks",
+	"render": "file:./render.php"
+}

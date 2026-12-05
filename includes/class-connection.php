@@ -16,7 +16,7 @@ final class Connection {
 	/**
 	 * Saved connection values with safe defaults.
 	 *
-	 * @return array{api_base:string,store_id:string,publishable_key:string,secret_key:string,webhook_secret:string}
+	 * @return array{api_base:string,store_id:string,publishable_key:string,secret_key:string,webhook_secret:string,currencies:string}
 	 */
 	public static function get(): array {
 		$saved = get_option( self::OPTION, array() );
@@ -28,8 +28,34 @@ final class Connection {
 				'publishable_key' => '',
 				'secret_key'      => '',
 				'webhook_secret'  => '',
+				'currencies'      => '',
 			)
 		);
+	}
+
+	/**
+	 * Currencies buyers can choose, main currency first. Empty when the store
+	 * sells in one currency only.
+	 *
+	 * @return string[]
+	 */
+	public static function currencies(): array {
+		return self::parse_currencies( self::get()['currencies'] );
+	}
+
+	/**
+	 * Turn "usd, NGN eur" into array( 'USD', 'NGN', 'EUR' ).
+	 *
+	 * @return string[]
+	 */
+	public static function parse_currencies( string $raw ): array {
+		$out = array();
+		foreach ( preg_split( '/[\s,;]+/', strtoupper( $raw ) ) as $code ) {
+			if ( preg_match( '/^[A-Z]{3}$/', $code ) && ! in_array( $code, $out, true ) ) {
+				$out[] = $code;
+			}
+		}
+		return array_slice( $out, 0, 40 );
 	}
 
 	public static function is_connected(): bool {

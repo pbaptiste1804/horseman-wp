@@ -41,12 +41,14 @@ final class Settings {
 		}
 		$text  = '<p class="privacy-policy-tutorial">' . esc_html__( 'Horseman runs this site\'s store as a service. Adjust this text to match how you use it.', 'horseman' ) . '</p>';
 		$text .= '<p><strong class="privacy-policy-tutorial">' . esc_html__( 'Suggested text:', 'horseman' ) . ' </strong>';
-		$text .= esc_html__( 'Our store is run by Horseman, a commerce service. When you view a product, add it to your cart or check out, your browser sends the items you chose and the address of the page to Horseman. Your browser also keeps a cart number on your device so your cart is still there when you come back; it is not used to track you. When you check out, you are sent to Stripe to pay. Stripe collects your payment details and your email and billing address under its own privacy policy, and shares your order details with us and with Horseman so we can fulfil your order. This site does not store your card details.', 'horseman' ) . '</p>';
+		$text .= esc_html__( 'Our store is run by Horseman, a commerce service. When you view a product, add it to your cart or check out, your browser sends the items you chose and the address of the page to Horseman. Your browser also keeps a cart number and the currency you picked on your device so your cart is still there when you come back; they are not used to track you. When you check out, you pay on the page of our payment processor (Stripe, Paystack or PayPal). The processor collects your payment details and your email and billing address under its own privacy policy, and shares your order details with us and with Horseman so we can fulfil your order. This site does not store your card details.', 'horseman' ) . '</p>';
 		$text .= '<p>' . sprintf(
-			/* translators: 1: Horseman privacy policy URL, 2: Stripe privacy policy URL */
-			esc_html__( 'Horseman privacy policy: %1$s. Stripe privacy policy: %2$s.', 'horseman' ),
+			/* translators: 1: Horseman privacy policy URL, 2: Stripe privacy policy URL, 3: Paystack privacy policy URL, 4: PayPal privacy policy URL */
+			esc_html__( 'Horseman privacy policy: %1$s. Stripe privacy policy: %2$s. Paystack privacy policy: %3$s. PayPal privacy policy: %4$s.', 'horseman' ),
 			'<a href="https://horsemn.com/privacy/">https://horsemn.com/privacy/</a>',
-			'<a href="https://stripe.com/privacy">https://stripe.com/privacy</a>'
+			'<a href="https://stripe.com/privacy">https://stripe.com/privacy</a>',
+			'<a href="https://paystack.com/privacy/merchant">https://paystack.com/privacy/merchant</a>',
+			'<a href="https://www.paypal.com/myaccount/privacy/privacyhub">https://www.paypal.com/myaccount/privacy/privacyhub</a>'
 		) . '</p>';
 		wp_add_privacy_policy_content( 'Horseman', wp_kses_post( $text ) );
 	}
@@ -82,6 +84,7 @@ final class Settings {
 			// Secret fields are never printed back; an empty box keeps the saved value.
 			'secret_key'      => self::keep_or_replace( $input['secret_key'] ?? '', $old['secret_key'] ),
 			'webhook_secret'  => self::keep_or_replace( $input['webhook_secret'] ?? '', $old['webhook_secret'] ),
+			'currencies'      => implode( ' ', Connection::parse_currencies( (string) ( $input['currencies'] ?? '' ) ) ),
 		);
 		return $clean;
 	}
@@ -152,7 +155,7 @@ final class Settings {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Horseman', 'horseman' ); ?></h1>
-			<p><?php esc_html_e( 'Connect this site to your Horseman store. Payments go straight to your own Stripe account.', 'horseman' ); ?></p>
+			<p><?php esc_html_e( 'Connect this site to your Horseman store. Payments go straight to your own Stripe, Paystack or PayPal account.', 'horseman' ); ?></p>
 
 			<?php if ( 'ok' === $test ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Connected. Your store keys work.', 'horseman' ); ?></p></div>
@@ -189,6 +192,13 @@ final class Settings {
 								<?php esc_html_e( 'Product updates from Horseman are signed with this secret. Sync address for your Horseman dashboard:', 'horseman' ); ?>
 								<code><?php echo esc_html( $hook ); ?></code>
 							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="horseman-currencies"><?php esc_html_e( 'Currencies buyers can choose', 'horseman' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text" id="horseman-currencies" name="<?php echo esc_attr( Connection::OPTION ); ?>[currencies]" value="<?php echo esc_attr( $c['currencies'] ); ?>" placeholder="USD NGN EUR" aria-describedby="horseman-currencies-help" autocomplete="off" spellcheck="false">
+							<p class="description" id="horseman-currencies-help"><?php esc_html_e( 'Three-letter codes separated by spaces, your main currency first. Give your products a price in each one in Horseman. Leave empty to sell in your main currency only.', 'horseman' ); ?></p>
 						</td>
 					</tr>
 					<tr>

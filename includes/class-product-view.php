@@ -50,6 +50,7 @@ final class Product_View {
 		}
 		$gallery = array_values( array_filter( array_map( 'intval', (array) ( $snap['gallery'] ?? array() ) ) ) );
 		return array(
+			'prices'     => self::price_ranges( $snap, $currency, $min, $max ),
 			'name'       => get_the_title( $post_id ),
 			'url'        => get_permalink( $post_id ),
 			'thumb'      => (int) get_post_thumbnail_id( $post_id ),
@@ -59,6 +60,32 @@ final class Product_View {
 			'options'    => $opts,
 			'collection' => (string) ( $snap['collection'] ?? '' ),
 		);
+	}
+
+	/**
+	 * Lowest and highest price per currency, for the shop cards to switch
+	 * when a buyer picks another currency: array( 'USD' => array( 2500, 4000 ) ).
+	 */
+	private static function price_ranges( array $snap, string $currency, ?int $min, ?int $max ): array {
+		$out = array();
+		if ( null !== $min ) {
+			$out[ $currency ] = array( $min, $max );
+		}
+		$rows = (array) ( $snap['variants'] ?? array() );
+		if ( ! $rows && ! empty( $snap['prices'] ) ) {
+			$rows = array( array( 'prices' => $snap['prices'] ) );
+		}
+		foreach ( $rows as $v ) {
+			foreach ( (array) ( $v['prices'] ?? array() ) as $code => $amount ) {
+				$amount = (int) $amount;
+				if ( ! isset( $out[ $code ] ) ) {
+					$out[ $code ] = array( $amount, $amount );
+				} else {
+					$out[ $code ] = array( min( $out[ $code ][0], $amount ), max( $out[ $code ][1], $amount ) );
+				}
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -165,6 +192,7 @@ final class Product_View {
 				'options'  => array_map( 'strval', (array) ( $v['options'] ?? array() ) ),
 				'price'    => $price,
 				'compare'  => ! empty( $v['compare_at_price'] ) ? (int) $v['compare_at_price'] : null,
+				'prices'   => (object) array_map( 'intval', (array) ( $v['prices'] ?? array() ) ),
 				'in_stock' => null !== $price && false !== ( $v['in_stock'] ?? true ),
 				'image'    => isset( $index_of[ (int) ( $v['image'] ?? 0 ) ] ) ? $index_of[ (int) $v['image'] ] : null,
 			);
@@ -184,6 +212,7 @@ final class Product_View {
 			'price_min'  => $prices ? min( $prices ) : null,
 			'price_max'  => $prices ? max( $prices ) : null,
 			'base_price' => isset( $snap['price'] ) && '' !== $snap['price'] ? (int) $snap['price'] : null,
+			'base_prices' => (object) array_map( 'intval', (array) ( $snap['prices'] ?? array() ) ),
 			'options'    => $options,
 			'variants'   => $variants,
 			'images'     => $images,
