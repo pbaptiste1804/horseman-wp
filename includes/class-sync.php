@@ -94,6 +94,21 @@ final class Sync {
 		return $out;
 	}
 
+	/**
+	 * A subscription's interval: array( 'interval' => 'month', 'count' => 1 ), or null.
+	 *
+	 * @param mixed $raw Recurring as sent by Horseman.
+	 */
+	private static function recurring( $raw ): ?array {
+		if ( ! is_array( $raw ) || ! in_array( $raw['interval'] ?? '', array( 'day', 'week', 'month', 'year' ), true ) ) {
+			return null;
+		}
+		return array(
+			'interval' => $raw['interval'],
+			'count'    => max( 1, min( 52, (int) ( $raw['interval_count'] ?? 1 ) ) ),
+		);
+	}
+
 	private static function snapshot( array $product, int $post_id = 0 ): array {
 		// Photos live in the WordPress media library. Keep the gallery and the
 		// per-variant photos this post already has; the engine sends image URLs only.
@@ -124,6 +139,7 @@ final class Sync {
 				'price'            => isset( $v['price'] ) ? (int) $v['price'] : null,
 				'compare_at_price' => isset( $v['compare_at_price'] ) ? (int) $v['compare_at_price'] : null,
 				'prices'           => self::prices( $v['prices'] ?? array() ),
+				'recurring'        => self::recurring( $v['recurring'] ?? null ),
 				'in_stock'         => false !== ( $v['in_stock'] ?? true ),
 				'image'            => $old_image[ sanitize_text_field( (string) ( $v['id'] ?? '' ) ) ] ?? 0,
 			);

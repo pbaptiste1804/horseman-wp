@@ -90,6 +90,7 @@ $horseman_total = count( $horseman_images );
 				data-label-buy="<?php esc_attr_e( 'Buy now', 'horseman' ); ?>"
 				data-label-paid="<?php esc_attr_e( 'Payment received. Thank you for your order!', 'horseman' ); ?>"
 				data-label-pending="<?php esc_attr_e( 'Your payment is on its way. Bank transfers and mobile money can take a few minutes, and the store confirms your order when it arrives.', 'horseman' ); ?>"
+				data-every="<?php echo esc_attr( \Horseman\Product_View::per( '%s', \Horseman\Product_View::recurring_of( $horseman_d ) ) ); ?>"
 				data-label-not-sold="<?php esc_attr_e( 'Not sold in %s', 'horseman' ); // phpcs:ignore WordPress.WP.I18n.MissingTranslatorsComment ?>"
 				data-label-choose="<?php esc_attr_e( 'Choose your options', 'horseman' ); ?>"
 				data-label-unavailable="<?php esc_attr_e( 'Not available in this combination', 'horseman' ); ?>"

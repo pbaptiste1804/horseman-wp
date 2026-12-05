@@ -2,7 +2,7 @@
 
 The WordPress plugin for [Horseman](https://horsemn.com), the headless commerce engine.
 
-It adds five blocks (Product, Cart, Checkout, Shop, Currency) and a settings screen that connects a WordPress site to a Horseman store. Payments go straight to the merchant's own Stripe, Paystack or PayPal account, in over 135 currencies at prices the merchant sets.
+It adds five blocks (Product, Cart, Checkout, Shop, Currency) and a settings screen that connects a WordPress site to a Horseman store. Payments go straight to the merchant's own Stripe, Paystack, Flutterwave or PayPal account, in over 135 currencies, including subscriptions, at prices the merchant sets.
 
 The store itself (products, orders, subscriptions, payments) runs in Horseman's hosted service. This plugin is a thin wrapper: it shows the store's web components on your pages and keeps product pages in sync.
 

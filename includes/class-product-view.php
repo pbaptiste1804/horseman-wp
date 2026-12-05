@@ -44,13 +44,22 @@ final class Product_View {
 		$min      = isset( $listing['price_min'] ) && '' !== $listing['price_min'] ? (int) $listing['price_min'] : null;
 		$max      = isset( $listing['price_max'] ) && '' !== $listing['price_max'] ? (int) $listing['price_max'] : $min;
 		$price    = '';
+		$rec      = null;
+		foreach ( (array) ( $snap['variants'] ?? array() ) as $v ) {
+			if ( ! empty( $v['recurring'] ) ) {
+				$rec = $v['recurring'];
+				break;
+			}
+		}
 		if ( null !== $min ) {
 			/* translators: %s: lowest price */
 			$price = $min === $max ? self::money( $min, $currency ) : sprintf( __( 'From %s', 'horseman' ), self::money( $min, $currency ) );
+			$price = self::per( $price, $rec );
 		}
 		$gallery = array_values( array_filter( array_map( 'intval', (array) ( $snap['gallery'] ?? array() ) ) ) );
 		return array(
 			'prices'     => self::price_ranges( $snap, $currency, $min, $max ),
+			'every'      => $rec ? self::per( '%s', $rec ) : '',
 			'name'       => get_the_title( $post_id ),
 			'url'        => get_permalink( $post_id ),
 			'thumb'      => (int) get_post_thumbnail_id( $post_id ),
@@ -193,6 +202,7 @@ final class Product_View {
 				'price'    => $price,
 				'compare'  => ! empty( $v['compare_at_price'] ) ? (int) $v['compare_at_price'] : null,
 				'prices'   => (object) array_map( 'intval', (array) ( $v['prices'] ?? array() ) ),
+				'recurring' => is_array( $v['recurring'] ?? null ) ? $v['recurring'] : null,
 				'in_stock' => null !== $price && false !== ( $v['in_stock'] ?? true ),
 				'image'    => isset( $index_of[ (int) ( $v['image'] ?? 0 ) ] ) ? $index_of[ (int) $v['image'] ] : null,
 			);
@@ -238,11 +248,45 @@ final class Product_View {
 		return isset( $symbols[ $currency ] ) ? $symbols[ $currency ] . $amount : $amount . ' ' . $currency;
 	}
 
+	/**
+	 * Add how often a subscription charges: "$15 / month", "$40 every 3 months".
+	 */
+	public static function per( string $price, ?array $recurring ): string {
+		if ( ! $recurring || '' === $price ) {
+			return $price;
+		}
+		$count = (int) ( $recurring['count'] ?? 1 );
+		switch ( $recurring['interval'] ?? '' ) {
+			case 'day':
+				/* translators: 1: price, 2: number of days */
+				return 1 === $count ? sprintf( __( '%s / day', 'horseman' ), $price ) : sprintf( _n( '%1$s every %2$d day', '%1$s every %2$d days', $count, 'horseman' ), $price, $count );
+			case 'week':
+				/* translators: 1: price, 2: number of weeks */
+				return 1 === $count ? sprintf( __( '%s / week', 'horseman' ), $price ) : sprintf( _n( '%1$s every %2$d week', '%1$s every %2$d weeks', $count, 'horseman' ), $price, $count );
+			case 'year':
+				/* translators: 1: price, 2: number of years */
+				return 1 === $count ? sprintf( __( '%s / year', 'horseman' ), $price ) : sprintf( _n( '%1$s every %2$d year', '%1$s every %2$d years', $count, 'horseman' ), $price, $count );
+			default:
+				/* translators: 1: price, 2: number of months */
+				return 1 === $count ? sprintf( __( '%s / month', 'horseman' ), $price ) : sprintf( _n( '%1$s every %2$d month', '%1$s every %2$d months', $count, 'horseman' ), $price, $count );
+		}
+	}
+
+	/** The subscription interval shared by the product's variants, if any. */
+	public static function recurring_of( array $data ): ?array {
+		foreach ( $data['variants'] as $v ) {
+			if ( ! empty( $v['recurring'] ) ) {
+				return $v['recurring'];
+			}
+		}
+		return null;
+	}
+
 	public static function price_label( array $data ): string {
 		if ( null === $data['price_min'] ) {
 			return '';
 		}
-		$min = self::money( $data['price_min'], $data['currency'] );
+		$min = self::per( self::money( $data['price_min'], $data['currency'] ), self::recurring_of( $data ) );
 		if ( $data['price_min'] === $data['price_max'] ) {
 			return $min;
 		}

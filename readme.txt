@@ -4,17 +4,18 @@ Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sell in over 135 currencies at prices you set, with product, cart, checkout and shop blocks. Payments go to your own Stripe, Paystack or PayPal.
+Sell in over 135 currencies at prices you set, with subscriptions. Payments go to your own Stripe, Paystack, Flutterwave or PayPal.
 
 == Description ==
 
 Horseman is a commerce engine that runs as a service. This plugin connects your WordPress site to your Horseman store and adds five blocks: Product, Cart, Checkout, Shop and Currency.
 
-* Payments go straight to your own Stripe, Paystack or PayPal account. Horseman never holds your money.
+* Payments go straight to your own Stripe, Paystack, Flutterwave or PayPal account. Horseman never holds your money.
+* Subscriptions live in your own Stripe account, so they keep charging your customers whatever happens to Horseman. Prices show how often they charge, such as "$15.00 / month".
 * Sell in over 135 currencies through Stripe, plus naira, cedi, shilling, rand and CFA franc through Paystack, at prices you set. Shoppers pick their currency with the Currency block or on the product page.
 * Each payment account takes only the currencies it supports, and shoppers see the ways to pay that fit their currency.
 * The plugin is small. It loads its script only on pages that show a Horseman block.
@@ -41,9 +42,9 @@ This plugin connects your site to the Horseman service, run by GatorGeeks, to sh
 
 * When you change a product in Horseman, Horseman sends its name, summary, prices, options and stock to this site's sync address so the product page stays up to date. Each request is signed with your sync signing secret and refused if the signature does not match or was already used.
 
-**Payment processors: Stripe, Paystack and PayPal**
+**Payment processors: Stripe, Paystack, Flutterwave and PayPal**
 
-* At checkout the shopper is sent to the checkout page of your own Stripe (https://checkout.stripe.com), Paystack (https://checkout.paystack.com) or PayPal (https://www.paypal.com) account. When more than one of your accounts takes the shopper's currency, they first choose on Horseman's pay page (https://api.horsemn.com/pay/), which asks for their email for the receipt. The processor collects their payment details, email and billing address. Card details never pass through this site or through Horseman.
+* At checkout the shopper is sent to the checkout page of your own Stripe (https://checkout.stripe.com), Paystack (https://checkout.paystack.com), Flutterwave (https://checkout.flutterwave.com) or PayPal (https://www.paypal.com) account. When more than one of your accounts takes the shopper's currency, they first choose on Horseman's pay page (https://api.horsemn.com/pay/), which asks for their email for the receipt. The processor collects their payment details, email and billing address. Card details never pass through this site or through Horseman.
 
 Horseman terms of service: https://horsemn.com/terms/
 Horseman privacy policy: https://horsemn.com/privacy/
@@ -51,6 +52,8 @@ Stripe terms of service: https://stripe.com/legal
 Stripe privacy policy: https://stripe.com/privacy
 Paystack terms of service: https://paystack.com/terms
 Paystack privacy policy: https://paystack.com/privacy/merchant
+Flutterwave terms of service: https://flutterwave.com/us/terms
+Flutterwave privacy policy: https://flutterwave.com/us/privacy-policy
 PayPal terms of service: https://www.paypal.com/legalhub/home
 PayPal privacy policy: https://www.paypal.com/myaccount/privacy/privacyhub
 
@@ -71,11 +74,11 @@ Yes. The blocks show products and take orders from your Horseman store. During t
 
 = Which payment processors work? =
 
-Stripe, Paystack and PayPal. Payments go to your own accounts, which you connect in Horseman. Each account takes only the currencies it supports.
+Stripe, Paystack, Flutterwave and PayPal. Payments go to your own accounts, which you connect in Horseman. Each account takes only the currencies it supports.
 
 = Which currencies can I sell in? =
 
-Any currency one of your payment accounts takes: over 135 through Stripe, plus naira, cedi, shilling, rand and CFA franc through Paystack. You set the price in each currency yourself, so nothing is converted at checkout.
+Any currency one of your payment accounts takes: over 135 through Stripe, plus African currencies through Paystack and Flutterwave. You set the price in each currency yourself, so nothing is converted at checkout.
 
 = How do I get help? =
 
@@ -98,6 +101,10 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.4.0 =
+* Subscriptions: product, shop and cart prices show how often a subscription charges, such as "$15.00 / month" or "$40.00 every 3 months", in the shopper's language.
+* Flutterwave named beside Stripe, Paystack and PayPal in the readme, settings screen and privacy policy text.
 
 = 0.3.0 =
 * Currencies: list the currencies buyers can choose under Horseman > Connect, main currency first. Product pages show a currency picker, and a new Currency block puts one anywhere, such as your header.

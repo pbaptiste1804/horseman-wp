@@ -21,11 +21,11 @@
 	const CURRENCY_KEY = 'horseman-currency';
 
 	const STRINGS = {
-		en: { add: 'Add to cart', buy: 'Buy now', checkout: 'Checkout', empty: 'Your cart is empty.', total: 'Total', remove: 'Remove', notConnected: 'This store is not connected to Horseman yet.', error: 'Something went wrong. Please try again.', qty: 'Quantity', added: 'Added to your cart.', paying: 'Taking you to payment…', notSold: 'Not sold in %s' },
-		fr: { add: 'Ajouter au panier', buy: 'Acheter', checkout: 'Paiement', empty: 'Votre panier est vide.', total: 'Total', remove: 'Retirer', notConnected: 'Cette boutique n’est pas encore reliée à Horseman.', error: 'Une erreur est survenue. Veuillez réessayer.', qty: 'Quantité', added: 'Ajouté au panier.', paying: 'Redirection vers le paiement…', notSold: 'Non vendu en %s' },
-		es: { add: 'Añadir al carrito', buy: 'Comprar', checkout: 'Pagar', empty: 'Tu carrito está vacío.', total: 'Total', remove: 'Quitar', notConnected: 'Esta tienda aún no está conectada a Horseman.', error: 'Algo salió mal. Inténtalo de nuevo.', qty: 'Cantidad', added: 'Añadido al carrito.', paying: 'Te llevamos al pago…', notSold: 'No se vende en %s' },
-		de: { add: 'In den Warenkorb', buy: 'Jetzt kaufen', checkout: 'Zur Kasse', empty: 'Ihr Warenkorb ist leer.', total: 'Summe', remove: 'Entfernen', notConnected: 'Dieser Shop ist noch nicht mit Horseman verbunden.', error: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', qty: 'Menge', added: 'Zum Warenkorb hinzugefügt.', paying: 'Weiter zur Zahlung…', notSold: 'Nicht in %s erhältlich' },
-		ht: { add: 'Mete nan panye', buy: 'Achte kounye a', checkout: 'Peye', empty: 'Panye w vid.', total: 'Total', remove: 'Retire', notConnected: 'Magazen sa a poko konekte ak Horseman.', error: 'Gen yon pwoblèm. Tanpri eseye ankò.', qty: 'Kantite', added: 'Li nan panye w.', paying: 'N ap mennen w al peye…', notSold: 'Pa vann an %s' }
+		en: { add: 'Add to cart', buy: 'Buy now', checkout: 'Checkout', empty: 'Your cart is empty.', total: 'Total', remove: 'Remove', notConnected: 'This store is not connected to Horseman yet.', error: 'Something went wrong. Please try again.', qty: 'Quantity', added: 'Added to your cart.', paying: 'Taking you to payment…', notSold: 'Not sold in %s', every: { one: '%s / %u', many: '%s every %n %u', day: 'day', week: 'week', month: 'month', year: 'year', days: 'days', weeks: 'weeks', months: 'months', years: 'years' } },
+		fr: { add: 'Ajouter au panier', buy: 'Acheter', checkout: 'Paiement', empty: 'Votre panier est vide.', total: 'Total', remove: 'Retirer', notConnected: 'Cette boutique n’est pas encore reliée à Horseman.', error: 'Une erreur est survenue. Veuillez réessayer.', qty: 'Quantité', added: 'Ajouté au panier.', paying: 'Redirection vers le paiement…', notSold: 'Non vendu en %s', every: { one: '%s / %u', many: '%s tous les %n %u', day: 'jour', week: 'semaine', month: 'mois', year: 'an', days: 'jours', weeks: 'semaines', months: 'mois', years: 'ans' } },
+		es: { add: 'Añadir al carrito', buy: 'Comprar', checkout: 'Pagar', empty: 'Tu carrito está vacío.', total: 'Total', remove: 'Quitar', notConnected: 'Esta tienda aún no está conectada a Horseman.', error: 'Algo salió mal. Inténtalo de nuevo.', qty: 'Cantidad', added: 'Añadido al carrito.', paying: 'Te llevamos al pago…', notSold: 'No se vende en %s', every: { one: '%s / %u', many: '%s cada %n %u', day: 'día', week: 'semana', month: 'mes', year: 'año', days: 'días', weeks: 'semanas', months: 'meses', years: 'años' } },
+		de: { add: 'In den Warenkorb', buy: 'Jetzt kaufen', checkout: 'Zur Kasse', empty: 'Ihr Warenkorb ist leer.', total: 'Summe', remove: 'Entfernen', notConnected: 'Dieser Shop ist noch nicht mit Horseman verbunden.', error: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', qty: 'Menge', added: 'Zum Warenkorb hinzugefügt.', paying: 'Weiter zur Zahlung…', notSold: 'Nicht in %s erhältlich', every: { one: '%s / %u', many: '%s alle %n %u', day: 'Tag', week: 'Woche', month: 'Monat', year: 'Jahr', days: 'Tage', weeks: 'Wochen', months: 'Monate', years: 'Jahre' } },
+		ht: { add: 'Mete nan panye', buy: 'Achte kounye a', checkout: 'Peye', empty: 'Panye w vid.', total: 'Total', remove: 'Retire', notConnected: 'Magazen sa a poko konekte ak Horseman.', error: 'Gen yon pwoblèm. Tanpri eseye ankò.', qty: 'Kantite', added: 'Li nan panye w.', paying: 'N ap mennen w al peye…', notSold: 'Pa vann an %s', every: { one: '%s / %u', many: '%s chak %n %u', day: 'jou', week: 'semèn', month: 'mwa', year: 'ane', days: 'jou', weeks: 'semèn', months: 'mwa', years: 'ane' } }
 	};
 
 	const SHARED_CSS = `
@@ -145,6 +145,14 @@
 			return currencyStore.get( this.currencies );
 		}
 
+		/* "$15.00 / month", "$40.00 every 3 months". */
+		per( price, r ) {
+			if ( ! r || ! r.interval ) { return price; }
+			const e = this.t.every || STRINGS.en.every;
+			const n = r.interval_count || 1;
+			return n === 1 ? e.one.replace( '%s', price ).replace( '%u', e[ r.interval ] ) : e.many.replace( '%s', price ).replace( '%n', String( n ) ).replace( '%u', e[ r.interval + 's' ] );
+		}
+
 		message( text ) {
 			this.shadowRoot.replaceChildren();
 			const p = document.createElement( 'p' );
@@ -241,10 +249,12 @@
 			const barAdd = page.querySelector( '[data-bar-add]' );
 			const L = form.dataset;
 
+			const every = L.every && L.every.includes( '%s' ) ? L.every : '%s';
 			const money = ( v ) => ( v === null || v === undefined ) ? '' : this.money( v, data.currency );
+			const perMoney = ( v ) => { const m = money( v ); return m ? every.replace( '%s', m ) : ''; };
 			const fromLabel = () => {
 				if ( data.price_min === null ) { return ( L.labelNotSold || '%s' ).replace( '%s', data.currency ); }
-				return data.price_min === data.price_max ? money( data.price_min ) : ( L.labelFrom || 'From %s' ).replace( '%s', money( data.price_min ) );
+				return data.price_min === data.price_max ? perMoney( data.price_min ) : every.replace( '%s', ( L.labelFrom || 'From %s' ).replace( '%s', money( data.price_min ) ) );
 			};
 
 			// Prices per currency. this.base keeps the main-currency figures;
@@ -331,12 +341,12 @@
 					addLabel.textContent = L.labelUnavailable;
 					addPrice.textContent = '';
 				} else if ( ! v.in_stock ) {
-					setPrice( money( v.price ) || fromLabel() );
+					setPrice( perMoney( v.price ) || fromLabel() );
 					addLabel.textContent = L.labelSoldout;
 					addPrice.textContent = '';
 				} else {
 					const n = Math.max( 1, parseInt( qty.value, 10 ) || 1 );
-					setPrice( money( v.price ) );
+					setPrice( perMoney( v.price ) );
 					addLabel.textContent = L.labelBuy || L.labelAdd;
 					addPrice.textContent = money( v.price * n );
 					ready = true;
@@ -537,7 +547,7 @@
 				const v = current();
 				const cur = this.currency || p.currency;
 				const amount = cur === p.currency ? v.price : ( v.prices || {} )[ cur ];
-				price.textContent = amount === undefined || amount === null ? t.notSold.replace( '%s', cur ) : this.money( amount, cur );
+				price.textContent = amount === undefined || amount === null ? t.notSold.replace( '%s', cur ) : this.per( this.money( amount, cur ), v.recurring );
 			};
 			document.addEventListener( 'horseman:currency-changed', showPrice );
 			variantSelect?.addEventListener( 'change', showPrice );
@@ -645,7 +655,7 @@
 				const right = document.createElement( 'span' );
 				right.className = 'row';
 				const amount = document.createElement( 'span' );
-				amount.textContent = this.money( l.total, cart.currency );
+				amount.textContent = this.per( this.money( l.total, cart.currency ), l.recurring );
 				const remove = document.createElement( 'button' );
 				remove.type = 'button';
 				remove.className = 'secondary';
@@ -782,7 +792,8 @@
 				const r = ranges[ cur ];
 				if ( ! r ) { el.textContent = cur === list[ 0 ] ? el.dataset.hmDefault : ( STRINGS[ ( lang || 'en' ).slice( 0, 2 ) ] || STRINGS.en ).notSold.replace( '%s', cur ); return; }
 				const low = formatMoney( r[ 0 ], cur, lang );
-				el.textContent = r[ 0 ] === r[ 1 ] ? low : ( el.dataset.hmFrom || 'From %s' ).replace( '%s', low );
+				const text = r[ 0 ] === r[ 1 ] ? low : ( el.dataset.hmFrom || 'From %s' ).replace( '%s', low );
+				el.textContent = el.dataset.hmEvery && el.dataset.hmEvery.includes( '%s' ) ? el.dataset.hmEvery.replace( '%s', text ) : text;
 			} );
 		};
 		pickers.forEach( ( s ) => {
