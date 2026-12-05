@@ -57,6 +57,7 @@ $horseman_total = (int) $horseman_query->found_posts;
 			echo esc_html( sprintf( _n( '%s product', '%s products', $horseman_total, 'horseman' ), number_format_i18n( $horseman_total ) ) );
 			?>
 		</p>
+		<?php echo \Horseman\Blocks::currency_picker( 'hm-currency--shop' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in currency_picker(). ?>
 	</header>
 
 	<?php if ( count( $horseman_collections ) > 1 ) : ?>
