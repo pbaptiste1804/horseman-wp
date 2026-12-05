@@ -16,6 +16,7 @@ final class Settings {
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
 		add_action( 'admin_init', array( __CLASS__, 'privacy_text' ) );
 		add_action( 'admin_post_horseman_test', array( __CLASS__, 'handle_test' ) );
+		add_action( 'admin_post_horseman_help', array( __CLASS__, 'handle_help' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( HORSEMAN_FILE ), array( __CLASS__, 'action_link' ) );
 	}
 
@@ -104,6 +105,42 @@ final class Settings {
 		exit;
 	}
 
+	/**
+	 * Send the help form to Horseman, with what this site knows about itself
+	 * attached so nobody has to look anything up.
+	 */
+	public static function handle_help(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'horseman' ), 403 );
+		}
+		check_admin_referer( 'horseman_help' );
+		$message = isset( $_POST['horseman_message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['horseman_message'] ) ) : '';
+		$email   = isset( $_POST['horseman_email'] ) ? sanitize_email( wp_unslash( $_POST['horseman_email'] ) ) : '';
+		$user    = get_current_user_id();
+		if ( '' === trim( $message ) || ! is_email( $email ) ) {
+			set_transient( 'horseman_help_' . $user, array( 'error' => __( 'Write your message and the email address we should answer.', 'horseman' ), 'message' => $message ), 300 );
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE ) . '#horseman-help' );
+			exit;
+		}
+		$theme   = wp_get_theme();
+		$context = array(
+			'site'           => home_url( '/' ),
+			'plugin_version' => HORSEMAN_VERSION,
+			'wordpress'      => get_bloginfo( 'version' ),
+			'php'            => PHP_VERSION,
+			'theme'          => $theme->get( 'Name' ) . ' ' . $theme->get( 'Version' ),
+			'last_test'      => (string) get_transient( 'horseman_test_error_' . $user ),
+		);
+		$result  = Connection::send_help( $email, $message, $context );
+		if ( is_wp_error( $result ) ) {
+			set_transient( 'horseman_help_' . $user, array( 'error' => $result->get_error_message(), 'message' => $message ), 300 );
+		} else {
+			set_transient( 'horseman_help_' . $user, array( 'sent' => $result['ticket'], 'url' => $result['url'], 'email' => $email ), 300 );
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE ) . '#horseman-help' );
+		exit;
+	}
+
 	public static function render(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
@@ -169,6 +206,45 @@ final class Settings {
 			</form>
 
 			<p><a href="https://app.horsemn.com" target="_blank" rel="noopener"><?php esc_html_e( 'Open your Horseman dashboard', 'horseman' ); ?></a></p>
+
+			<?php
+			$help = get_transient( 'horseman_help_' . get_current_user_id() );
+			$help = is_array( $help ) ? $help : array();
+			if ( $help ) {
+				delete_transient( 'horseman_help_' . get_current_user_id() );
+			}
+			$prefill = $help['message'] ?? ( 'fail' === $test && $error ? sprintf( /* translators: %s: error message from the connection test */ __( "Test connection fails with: %s\n\n", 'horseman' ), $error ) : '' );
+			$user    = wp_get_current_user();
+			?>
+			<h2 id="horseman-help"><?php esc_html_e( 'Get help', 'horseman' ); ?></h2>
+			<?php if ( ! empty( $help['sent'] ) ) : ?>
+				<div class="notice notice-success inline"><p>
+					<?php
+					echo esc_html( sprintf( /* translators: 1: request number, 2: email address */ __( 'Sent. Request #%1$d is with a person at Horseman, and the answer will go to %2$s.', 'horseman' ), (int) $help['sent'], (string) $help['email'] ) );
+					if ( ! empty( $help['url'] ) ) {
+						echo ' <a href="' . esc_url( $help['url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Follow it in your dashboard', 'horseman' ) . '</a>';
+					}
+					?>
+				</p></div>
+			<?php elseif ( ! empty( $help['error'] ) ) : ?>
+				<div class="notice notice-error inline"><p><?php echo esc_html( $help['error'] ); ?></p></div>
+			<?php endif; ?>
+			<p><?php esc_html_e( 'Write what you need. A person at Horseman reads every message. Your store, this site\'s WordPress, PHP and plugin versions, and any connection error are attached for you.', 'horseman' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="horseman_help">
+				<?php wp_nonce_field( 'horseman_help' ); ?>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="horseman-message"><?php esc_html_e( 'Message', 'horseman' ); ?></label></th>
+						<td><textarea id="horseman-message" name="horseman_message" rows="5" class="large-text" required><?php echo esc_textarea( (string) $prefill ); ?></textarea></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="horseman-email"><?php esc_html_e( 'Answer me at', 'horseman' ); ?></label></th>
+						<td><input type="email" id="horseman-email" name="horseman_email" class="regular-text" required value="<?php echo esc_attr( $user->user_email ); ?>" autocomplete="email"></td>
+					</tr>
+				</table>
+				<?php submit_button( __( 'Send to Horseman', 'horseman' ), 'primary', 'submit', false ); ?>
+			</form>
 		</div>
 		<?php
 	}

@@ -69,4 +69,49 @@ final class Connection {
 		}
 		return true;
 	}
+
+	/**
+	 * Send a help request to Horseman support. Called only when an
+	 * administrator presses "Send to Horseman" on the settings screen.
+	 *
+	 * @param array<string,string> $context What the site knows about itself.
+	 * @return array{ticket:int,url:string}|\WP_Error
+	 */
+	public static function send_help( string $email, string $message, array $context ) {
+		$c = self::get();
+		if ( '' === $c['secret_key'] || '' === $c['store_id'] ) {
+			return new \WP_Error( 'horseman_missing_keys', __( 'Add your store ID and secret key first, or email support@horsemn.com.', 'horseman' ) );
+		}
+		$response = wp_remote_post(
+			trailingslashit( $c['api_base'] ) . 'v1/stores/' . rawurlencode( $c['store_id'] ) . '/support',
+			array(
+				'timeout' => 15,
+				'headers' => array(
+					'Authorization'    => 'Bearer ' . $c['secret_key'],
+					'Content-Type'     => 'application/json',
+					'Horseman-Version' => '2027-01-15',
+					'User-Agent'       => 'Horseman-WordPress/' . HORSEMAN_VERSION,
+				),
+				'body'    => wp_json_encode(
+					array(
+						'email'   => $email,
+						'message' => $message,
+						'context' => $context,
+					)
+				),
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+		if ( 201 !== wp_remote_retrieve_response_code( $response ) || ! is_array( $body ) ) {
+			$msg = is_array( $body ) && isset( $body['error']['message'] ) ? (string) $body['error']['message'] : __( 'The message could not be sent. Please email support@horsemn.com.', 'horseman' );
+			return new \WP_Error( 'horseman_help_failed', $msg );
+		}
+		return array(
+			'ticket' => (int) ( $body['ticket'] ?? 0 ),
+			'url'    => (string) ( $body['url'] ?? '' ),
+		);
+	}
 }

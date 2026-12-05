@@ -4,7 +4,7 @@ Tags: ecommerce, checkout, product, cart, stripe
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,7 +31,8 @@ This plugin connects your site to the Horseman service, run by GatorGeeks, to sh
 * When a visitor opens a page with a Horseman block, their browser asks the Horseman API for the product's price and stock, using your store's publishable key.
 * When a shopper adds something to the cart, their browser sends the product, the option they chose and the quantity. A cart number is kept in the browser's local storage so the cart is still there when they come back.
 * When a shopper checks out, their browser sends the cart and the address of the page to return to after paying.
-* When you press "Test connection" on the settings screen, your site sends your store ID and secret key to the Horseman API to check them. This is the only request your server makes on its own.
+* When you press "Test connection" on the settings screen, your site sends your store ID and secret key to the Horseman API to check them, along with the plugin's version.
+* When you press "Send to Horseman" under Get help on the settings screen, your site sends your message, the email address you entered, your site's address, its WordPress, PHP, theme and plugin versions, and the last connection test error, so Horseman support can answer. These two buttons are the only requests your server makes on its own.
 * As with any web request, the Horseman API also receives the visitor's IP address and browser type.
 
 **Horseman product sync (to your site)**
@@ -65,6 +66,10 @@ Yes. The blocks show products and take orders from your Horseman store. During t
 
 Stripe today. Payments go to your own Stripe account, which you connect in Horseman.
 
+= How do I get help? =
+
+Open Horseman in your dashboard and use Get help at the bottom of the page, or write to support@horsemn.com. A person answers, usually within one business day. Live status: https://app.horsemn.com/status
+
 = Where is my data? =
 
 Products and orders live in your Horseman store, and you can see them in your Horseman dashboard. For a copy of your data, or to delete a shopper's data, write to support@horsemn.com.
@@ -82,6 +87,9 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.2.2 =
+* Get help: send a message to Horseman support from the settings screen. Your site's details and any connection error are attached for you, and a failed Test connection fills in the message.
 
 = 0.2.1 =
 * Security: product sync reads only the signed request body and refuses a signed request it has already received.
