@@ -199,6 +199,8 @@
 
 		async goToCheckout( body ) {
 			if ( body.lines && this.currency ) { body = { ...body, currency: this.currency }; }
+			// The pay page and renewal emails use the site's language.
+			body = { ...body, lang: ( this.getAttribute( 'lang' ) || document.documentElement.lang || 'en' ).slice( 0, 2 ) };
 			const checkout = await this.api( '/checkouts', { method: 'POST', body: JSON.stringify( { ...body, return_url: location.href } ) } );
 			if ( checkout && checkout.url ) {
 				location.assign( checkout.url );

@@ -3,7 +3,7 @@
  * Plugin Name:       Horseman
  * Plugin URI:        https://horsemn.com
  * Description:       The headless commerce engine. Product, cart and checkout blocks for your store, powered by the Horseman service. 0% platform fees.
- * Version:           0.4.0
+ * Version:           0.4.1
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            GatorGeeks
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'HORSEMAN_VERSION', '0.4.0' );
+define( 'HORSEMAN_VERSION', '0.4.1' );
 define( 'HORSEMAN_FILE', __FILE__ );
 define( 'HORSEMAN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HORSEMAN_URL', plugin_dir_url( __FILE__ ) );

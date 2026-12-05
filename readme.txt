@@ -4,7 +4,7 @@ Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Sell in over 135 currencies at prices you set, with subscriptions. Payments go t
 Horseman is a commerce engine that runs as a service. This plugin connects your WordPress site to your Horseman store and adds five blocks: Product, Cart, Checkout, Shop and Currency.
 
 * Payments go straight to your own Stripe, Paystack, Flutterwave or PayPal account. Horseman never holds your money.
-* Subscriptions live in your own Stripe account, so they keep charging your customers whatever happens to Horseman. Prices show how often they charge, such as "$15.00 / month".
+* Subscriptions with Stripe, Paystack or Flutterwave. Stripe subscriptions live in your own Stripe account. Paystack and Flutterwave subscriptions renew on the buyer's saved card, or by an emailed pay link for mobile money and transfers. Prices show how often they charge, such as "$15.00 / month".
 * Sell in over 135 currencies through Stripe, plus naira, cedi, shilling, rand and CFA franc through Paystack, at prices you set. Shoppers pick their currency with the Currency block or on the product page.
 * Each payment account takes only the currencies it supports, and shoppers see the ways to pay that fit their currency.
 * The plugin is small. It loads its script only on pages that show a Horseman block.
@@ -33,7 +33,7 @@ This plugin connects your site to the Horseman service, run by GatorGeeks, to sh
 
 * When a visitor opens a page with a Horseman block, their browser asks the Horseman API for the product's price and stock, using your store's publishable key.
 * When a shopper adds something to the cart, their browser sends the product, the option they chose, the quantity and the currency they picked. A cart number and the chosen currency are kept in the browser's local storage so the cart is still there when they come back.
-* When a shopper checks out, their browser sends the cart and the address of the page to return to after paying.
+* When a shopper checks out, their browser sends the cart, the site's language and the address of the page to return to after paying. For a subscription paid through Paystack or Flutterwave, Horseman emails the shopper before each renewal, in that language.
 * When you press "Test connection" on the settings screen, your site sends your store ID and secret key to the Horseman API to check them, along with the plugin's version.
 * When you press "Send to Horseman" under Get help on the settings screen, your site sends your message, the email address you entered, your site's address, its WordPress, PHP, theme and plugin versions, and the last connection test error, so Horseman support can answer. These two buttons are the only requests your server makes on its own.
 * As with any web request, the Horseman API also receives the visitor's IP address and browser type.
@@ -101,6 +101,9 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.4.1 =
+* Checkout sends the site's language, so Horseman's pay page and renewal emails speak French, Spanish, German, Haitian Creole or English to match.
 
 = 0.4.0 =
 * Subscriptions: product, shop and cart prices show how often a subscription charges, such as "$15.00 / month" or "$40.00 every 3 months", in the shopper's language.
