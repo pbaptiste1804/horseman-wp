@@ -4,18 +4,18 @@ Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.4.2
+Stable tag: 0.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sell in over 135 currencies at prices you set, with subscriptions. Payments go to your own Stripe, Paystack, Flutterwave or PayPal.
+Sell in over 135 currencies at prices you set, with subscriptions. Paid straight to your own Stripe, Paystack, Flutterwave, PayPal or Square.
 
 == Description ==
 
 Horseman is a commerce engine that runs as a service. This plugin connects your WordPress site to your Horseman store and adds five blocks: Product, Cart, Checkout, Shop and Currency.
 
-* Payments go straight to your own Stripe, Paystack, Flutterwave or PayPal account. Horseman never holds your money.
-* Subscriptions with Stripe, Paystack or Flutterwave. Stripe subscriptions live in your own Stripe account. Paystack and Flutterwave subscriptions renew on the buyer's saved card, or by an emailed pay link for mobile money and transfers. Prices show how often they charge, such as "$15.00 / month".
+* Payments go straight to your own Stripe, Paystack, Flutterwave, PayPal or Square account. Horseman never holds your money and takes 0% of your sales.
+* Subscriptions with Stripe, Paystack, Flutterwave, PayPal or Square. Stripe subscriptions live in your own Stripe account. With the others, subscriptions renew on the buyer's saved card, or by an emailed pay link for mobile money and transfers. Prices show how often they charge, such as "$15.00 / month".
 * Sell in over 135 currencies through Stripe, plus naira, cedi, shilling, rand and CFA franc through Paystack, at prices you set. Shoppers pick their currency with the Currency block or on the product page.
 * Each payment account takes only the currencies it supports, and shoppers see the ways to pay that fit their currency.
 * The plugin is small. It loads its script only on pages that show a Horseman block.
@@ -33,7 +33,7 @@ This plugin connects your site to the Horseman service, run by GatorGeeks, to sh
 
 * When a visitor opens a page with a Horseman block, their browser asks the Horseman API for the product's price and stock, using your store's publishable key.
 * When a shopper adds something to the cart, their browser sends the product, the option they chose, the quantity and the currency they picked. A cart number and the chosen currency are kept in the browser's local storage so the cart is still there when they come back.
-* When a shopper checks out, their browser sends the cart, the site's language and the address of the page to return to after paying. For a subscription paid through Paystack or Flutterwave, Horseman emails the shopper before each renewal, in that language.
+* When a shopper checks out, their browser sends the cart, the site's language and the address of the page to return to after paying. For a subscription paid through Paystack, Flutterwave, PayPal or Square, Horseman emails the shopper before each renewal, in that language.
 * When you press "Test connection" on the settings screen, your site sends your store ID and secret key to the Horseman API to check them, along with the plugin's version.
 * When you press "Send to Horseman" under Get help on the settings screen, your site sends your message, the email address you entered, your site's address, its WordPress, PHP, theme and plugin versions, and the last connection test error, so Horseman support can answer. These two buttons are the only requests your server makes on its own.
 * As with any web request, the Horseman API also receives the visitor's IP address and browser type.
@@ -42,9 +42,9 @@ This plugin connects your site to the Horseman service, run by GatorGeeks, to sh
 
 * When you change a product in Horseman, Horseman sends its name, summary, prices, options and stock to this site's sync address so the product page stays up to date. Each request is signed with your sync signing secret and refused if the signature does not match or was already used.
 
-**Payment processors: Stripe, Paystack, Flutterwave and PayPal**
+**Payment processors: Stripe, Paystack, Flutterwave, PayPal and Square**
 
-* At checkout the shopper is sent to the checkout page of your own Stripe (https://checkout.stripe.com), Paystack (https://checkout.paystack.com), Flutterwave (https://checkout.flutterwave.com) or PayPal (https://www.paypal.com) account. When more than one of your accounts takes the shopper's currency, they first choose on Horseman's pay page (https://api.horsemn.com/pay/), which asks for their email for the receipt. The processor collects their payment details, email and billing address. Card details never pass through this site or through Horseman.
+* At checkout the shopper is sent to the checkout page of your own Stripe (https://checkout.stripe.com), Paystack (https://checkout.paystack.com), Flutterwave (https://checkout.flutterwave.com), PayPal (https://www.paypal.com) or Square (https://square.link) account. When more than one of your accounts takes the shopper's currency, they first choose on Horseman's pay page (https://api.horsemn.com/pay/), which asks for their email for the receipt. The processor collects their payment details, email and billing address. Card details never pass through this site or through Horseman.
 
 Horseman terms of service: https://horsemn.com/terms/
 Horseman privacy policy: https://horsemn.com/privacy/
@@ -56,6 +56,8 @@ Flutterwave terms of service: https://flutterwave.com/us/terms
 Flutterwave privacy policy: https://flutterwave.com/us/privacy-policy
 PayPal terms of service: https://www.paypal.com/legalhub/home
 PayPal privacy policy: https://www.paypal.com/myaccount/privacy/privacyhub
+Square terms of service: https://squareup.com/us/en/legal/general/ua
+Square privacy policy: https://squareup.com/us/en/legal/general/privacy
 
 == Installation ==
 
@@ -70,11 +72,15 @@ PayPal privacy policy: https://www.paypal.com/myaccount/privacy/privacyhub
 
 = Do I need a Horseman account? =
 
-Yes. The blocks show products and take orders from your Horseman store. During the pilot, accounts are by invitation: write to pilot@horsemn.com.
+Yes. The blocks show products and take orders from your Horseman store. Create one at https://app.horsemn.com in about two minutes.
+
+= What does Horseman cost? =
+
+The Free plan is $0 with 1 store and 50 orders a month. Paid plans add stores and unlimited orders: see https://horsemn.com/#pricing. Horseman takes 0% of your sales on every plan. Your payment processor charges its own fees, paid to them directly. Pilot stores pay nothing until launch.
 
 = Which payment processors work? =
 
-Stripe, Paystack, Flutterwave and PayPal. Payments go to your own accounts, which you connect in Horseman. Each account takes only the currencies it supports.
+Stripe, Paystack, Flutterwave, PayPal and Square. Payments go to your own accounts, which you connect in Horseman. Each account takes only the currencies it supports.
 
 = Which currencies can I sell in? =
 
@@ -90,7 +96,7 @@ Products and orders live in your Horseman store, and you can see them in your Ho
 
 = Does the plugin store shoppers' personal data in WordPress? =
 
-No. Orders and customer details stay in Horseman and Stripe. The only thing kept on the shopper's device is a cart number in local storage, which is needed for the cart to work.
+No. Orders and customer details stay in Horseman and your payment processor. The only thing kept on the shopper's device is a cart number in local storage, which is needed for the cart to work.
 
 = Can I change how the blocks look? =
 
@@ -101,6 +107,10 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.4.3 =
+* Square named beside Stripe, Paystack, Flutterwave and PayPal in the readme, settings screen and privacy policy text, with Square's privacy policy link.
+* Readme: subscriptions through PayPal and Square, how to sign up, and what Horseman costs.
 
 = 0.4.2 =
 * Prices in currencies without cents, such as the CFA franc (XAF, XOF) and the yen, show the right amount: 15,000 XAF, not 150.
