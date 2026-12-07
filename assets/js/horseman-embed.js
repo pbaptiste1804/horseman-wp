@@ -45,7 +45,8 @@
 		select, input { font: inherit; min-block-size: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--horseman-line, #ddd); border-radius: 0.5rem; background: transparent; color: inherit; }
 		.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
 		ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
-		li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+		li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: center; }
+		li .row { align-items: center; }
 	`;
 
 	const sheet = new CSSStyleSheet();
@@ -662,9 +663,31 @@
 			lines.forEach( ( l ) => {
 				const li = document.createElement( 'li' );
 				const name = document.createElement( 'span' );
-				name.textContent = `${ l.quantity } × ${ l.name }`;
+				name.textContent = l.name;
 				const right = document.createElement( 'span' );
 				right.className = 'row';
+				const qty = document.createElement( 'input' );
+				qty.type = 'number';
+				qty.min = '0';
+				qty.max = '9999';
+				qty.value = String( l.quantity );
+				qty.inputMode = 'numeric';
+				qty.style.inlineSize = '4.5rem';
+				qty.setAttribute( 'part', 'quantity' );
+				qty.setAttribute( 'aria-label', `${ t.qty }, ${ l.name }` );
+				qty.addEventListener( 'change', async () => {
+					const n = Math.floor( Number( qty.value ) );
+					if ( ! Number.isFinite( n ) || n < 0 || n > 9999 ) { qty.value = String( l.quantity ); return; }
+					if ( n === l.quantity ) { return; }
+					qty.disabled = true;
+					try {
+						await this.api( `/carts/${ encodeURIComponent( cart.id ) }/lines/${ encodeURIComponent( l.id ) }`, { method: 'PATCH', body: JSON.stringify( { quantity: n } ) } );
+						cartStore.set( cart.id );
+					} catch {
+						qty.value = String( l.quantity );
+						qty.disabled = false;
+					}
+				} );
 				const amount = document.createElement( 'span' );
 				amount.textContent = this.per( this.money( l.total, cart.currency ), l.recurring );
 				const remove = document.createElement( 'button' );
@@ -682,7 +705,7 @@
 						remove.disabled = false;
 					}
 				} );
-				right.append( amount, remove );
+				right.append( qty, amount, remove );
 				li.append( name, right );
 				list.append( li );
 			} );
