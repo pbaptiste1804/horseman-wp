@@ -37,6 +37,7 @@
 		p { margin: 0; }
 		.muted { color: var(--horseman-muted, #666); }
 		.price { font-size: 1.25em; font-weight: 700; }
+		.photo img { display: block; inline-size: 100%; block-size: auto; border-radius: calc(var(--horseman-radius, 0.75rem) * 0.66); }
 		button { font: inherit; font-weight: 700; min-block-size: 2.75rem; padding: 0 1.25rem; border-radius: calc(var(--horseman-radius, 0.75rem) * 0.75); border: 0; background: var(--horseman-accent, #141210); color: var(--horseman-accent-text, #fff); cursor: pointer; }
 		button.secondary { background: transparent; color: inherit; border: 1px solid var(--horseman-line, #ddd); }
 		button:disabled { opacity: 0.6; cursor: progress; }
@@ -609,6 +610,31 @@
 				}
 			} );
 
+			// Main photo, loaded at the size the element is drawn at. Photos kept by
+			// Horseman come in three widths and, when available, WebP.
+			const shot = Array.isArray( p.image_sources ) && p.image_sources[ 0 ] ? p.image_sources[ 0 ] : ( p.images && p.images[ 0 ] ? { url: p.images[ 0 ] } : null );
+			if ( shot && /^https:\/\//.test( shot.url ) && ! this.hasAttribute( 'no-photo' ) ) {
+				const wide = Math.ceil( this.getBoundingClientRect().width );
+				const sizes = wide > 0 ? `${ wide }px` : '100vw';
+				const pic = document.createElement( 'picture' );
+				pic.className = 'photo';
+				if ( shot.webp_srcset ) {
+					const src = document.createElement( 'source' );
+					src.type = 'image/webp';
+					src.srcset = shot.webp_srcset;
+					src.sizes = sizes;
+					pic.append( src );
+				}
+				const img = document.createElement( 'img' );
+				img.setAttribute( 'part', 'photo' );
+				img.alt = p.name;
+				img.decoding = 'async';
+				if ( shot.width && shot.height ) { img.width = shot.width; img.height = shot.height; }
+				if ( shot.srcset ) { img.sizes = sizes; img.srcset = shot.srcset; }
+				img.src = shot.url;
+				pic.append( img );
+				box.append( pic );
+			}
 			box.append( title );
 			if ( p.summary ) {
 				const s = document.createElement( 'p' );
