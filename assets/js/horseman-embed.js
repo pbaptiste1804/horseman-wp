@@ -21,11 +21,11 @@
 	const CURRENCY_KEY = 'horseman-currency';
 
 	const STRINGS = {
-		en: { video: 'Play video', add: 'Add to cart', buy: 'Buy now', checkout: 'Checkout', empty: 'Your cart is empty.', total: 'Total', remove: 'Remove', notConnected: 'This store is not connected to Horseman yet.', error: 'Something went wrong. Please try again.', qty: 'Quantity', added: 'Added to your cart.', paying: 'Taking you to payment…', notSold: 'Not sold in %s', every: { one: '%s / %u', many: '%s every %n %u', day: 'day', week: 'week', month: 'month', year: 'year', days: 'days', weeks: 'weeks', months: 'months', years: 'years' } },
-		fr: { video: 'Lire la vidéo', add: 'Ajouter au panier', buy: 'Acheter', checkout: 'Paiement', empty: 'Votre panier est vide.', total: 'Total', remove: 'Retirer', notConnected: 'Cette boutique n’est pas encore reliée à Horseman.', error: 'Une erreur est survenue. Veuillez réessayer.', qty: 'Quantité', added: 'Ajouté au panier.', paying: 'Redirection vers le paiement…', notSold: 'Non vendu en %s', every: { one: '%s / %u', many: '%s tous les %n %u', day: 'jour', week: 'semaine', month: 'mois', year: 'an', days: 'jours', weeks: 'semaines', months: 'mois', years: 'ans' } },
-		es: { video: 'Ver el vídeo', add: 'Añadir al carrito', buy: 'Comprar', checkout: 'Pagar', empty: 'Tu carrito está vacío.', total: 'Total', remove: 'Quitar', notConnected: 'Esta tienda aún no está conectada a Horseman.', error: 'Algo salió mal. Inténtalo de nuevo.', qty: 'Cantidad', added: 'Añadido al carrito.', paying: 'Te llevamos al pago…', notSold: 'No se vende en %s', every: { one: '%s / %u', many: '%s cada %n %u', day: 'día', week: 'semana', month: 'mes', year: 'año', days: 'días', weeks: 'semanas', months: 'meses', years: 'años' } },
-		de: { video: 'Video abspielen', add: 'In den Warenkorb', buy: 'Jetzt kaufen', checkout: 'Zur Kasse', empty: 'Ihr Warenkorb ist leer.', total: 'Summe', remove: 'Entfernen', notConnected: 'Dieser Shop ist noch nicht mit Horseman verbunden.', error: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', qty: 'Menge', added: 'Zum Warenkorb hinzugefügt.', paying: 'Weiter zur Zahlung…', notSold: 'Nicht in %s erhältlich', every: { one: '%s / %u', many: '%s alle %n %u', day: 'Tag', week: 'Woche', month: 'Monat', year: 'Jahr', days: 'Tage', weeks: 'Wochen', months: 'Monate', years: 'Jahre' } },
-		ht: { video: 'Gade videyo a', add: 'Mete nan panye', buy: 'Achte kounye a', checkout: 'Peye', empty: 'Panye w vid.', total: 'Total', remove: 'Retire', notConnected: 'Magazen sa a poko konekte ak Horseman.', error: 'Gen yon pwoblèm. Tanpri eseye ankò.', qty: 'Kantite', added: 'Li nan panye w.', paying: 'N ap mennen w al peye…', notSold: 'Pa vann an %s', every: { one: '%s / %u', many: '%s chak %n %u', day: 'jou', week: 'semèn', month: 'mwa', year: 'ane', days: 'jou', weeks: 'semèn', months: 'mwa', years: 'ane' } }
+		en: { coupon: 'Discount code', apply: 'Apply', discount: 'Discount', subtotal: 'Subtotal', video: 'Play video', add: 'Add to cart', buy: 'Buy now', checkout: 'Checkout', empty: 'Your cart is empty.', total: 'Total', remove: 'Remove', notConnected: 'This store is not connected to Horseman yet.', error: 'Something went wrong. Please try again.', qty: 'Quantity', added: 'Added to your cart.', paying: 'Taking you to payment…', notSold: 'Not sold in %s', every: { one: '%s / %u', many: '%s every %n %u', day: 'day', week: 'week', month: 'month', year: 'year', days: 'days', weeks: 'weeks', months: 'months', years: 'years' } },
+		fr: { coupon: 'Code de réduction', apply: 'Appliquer', discount: 'Remise', subtotal: 'Sous-total', video: 'Lire la vidéo', add: 'Ajouter au panier', buy: 'Acheter', checkout: 'Paiement', empty: 'Votre panier est vide.', total: 'Total', remove: 'Retirer', notConnected: 'Cette boutique n’est pas encore reliée à Horseman.', error: 'Une erreur est survenue. Veuillez réessayer.', qty: 'Quantité', added: 'Ajouté au panier.', paying: 'Redirection vers le paiement…', notSold: 'Non vendu en %s', every: { one: '%s / %u', many: '%s tous les %n %u', day: 'jour', week: 'semaine', month: 'mois', year: 'an', days: 'jours', weeks: 'semaines', months: 'mois', years: 'ans' } },
+		es: { coupon: 'Código de descuento', apply: 'Aplicar', discount: 'Descuento', subtotal: 'Subtotal', video: 'Ver el vídeo', add: 'Añadir al carrito', buy: 'Comprar', checkout: 'Pagar', empty: 'Tu carrito está vacío.', total: 'Total', remove: 'Quitar', notConnected: 'Esta tienda aún no está conectada a Horseman.', error: 'Algo salió mal. Inténtalo de nuevo.', qty: 'Cantidad', added: 'Añadido al carrito.', paying: 'Te llevamos al pago…', notSold: 'No se vende en %s', every: { one: '%s / %u', many: '%s cada %n %u', day: 'día', week: 'semana', month: 'mes', year: 'año', days: 'días', weeks: 'semanas', months: 'meses', years: 'años' } },
+		de: { coupon: 'Rabattcode', apply: 'Anwenden', discount: 'Rabatt', subtotal: 'Zwischensumme', video: 'Video abspielen', add: 'In den Warenkorb', buy: 'Jetzt kaufen', checkout: 'Zur Kasse', empty: 'Ihr Warenkorb ist leer.', total: 'Summe', remove: 'Entfernen', notConnected: 'Dieser Shop ist noch nicht mit Horseman verbunden.', error: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', qty: 'Menge', added: 'Zum Warenkorb hinzugefügt.', paying: 'Weiter zur Zahlung…', notSold: 'Nicht in %s erhältlich', every: { one: '%s / %u', many: '%s alle %n %u', day: 'Tag', week: 'Woche', month: 'Monat', year: 'Jahr', days: 'Tage', weeks: 'Wochen', months: 'Monate', years: 'Jahre' } },
+		ht: { coupon: 'Kòd rabè', apply: 'Aplike', discount: 'Rabè', subtotal: 'Soutotal', video: 'Gade videyo a', add: 'Mete nan panye', buy: 'Achte kounye a', checkout: 'Peye', empty: 'Panye w vid.', total: 'Total', remove: 'Retire', notConnected: 'Magazen sa a poko konekte ak Horseman.', error: 'Gen yon pwoblèm. Tanpri eseye ankò.', qty: 'Kantite', added: 'Li nan panye w.', paying: 'N ap mennen w al peye…', notSold: 'Pa vann an %s', every: { one: '%s / %u', many: '%s chak %n %u', day: 'jou', week: 'semèn', month: 'mwa', year: 'ane', days: 'jou', weeks: 'semèn', months: 'mwa', years: 'ane' } }
 	};
 
 	/* Players a product video may load. Anything else is ignored. */
@@ -152,6 +152,8 @@
 					const body = await response.json();
 					// The engine explains conflicts (sold out, payments not set up) in plain words.
 					if ( response.status === 409 && body && body.error ) { err.userMessage = body.error.message; }
+					// So are problems with a discount code (expired, used up, minimum not met).
+					if ( body && body.error && ( body.error.code === 'invalid_coupon' || body.error.code === 'nothing_to_pay' ) ) { err.userMessage = body.error.message; }
 				} catch { /* no JSON body */ }
 				throw err;
 			}
@@ -782,7 +784,56 @@
 			total.className = 'price';
 			total.setAttribute( 'part', 'price' );
 			total.textContent = `${ t.total }: ${ this.money( cart.total, cart.currency ) }`;
-			box.append( list, total );
+			box.append( list );
+			// A code the buyer typed, or a discount that applies by itself.
+			if ( cart.discount > 0 ) {
+				const sums = document.createElement( 'p' );
+				sums.className = 'muted';
+				sums.setAttribute( 'part', 'discount' );
+				sums.textContent = `${ t.subtotal }: ${ this.money( cart.subtotal, cart.currency ) } · ${ t.discount }${ cart.discount_label ? ` (${ cart.discount_label })` : '' }: -${ this.money( cart.discount, cart.currency ) }`;
+				box.append( sums );
+			}
+			if ( ! this.hasAttribute( 'no-coupon' ) ) {
+				const form = document.createElement( 'form' );
+				form.className = 'row';
+				const field = document.createElement( 'label' );
+				field.textContent = t.coupon;
+				const code = document.createElement( 'input' );
+				code.name = 'coupon';
+				code.autocomplete = 'off';
+				code.autocapitalize = 'characters';
+				code.spellcheck = false;
+				code.maxLength = 30;
+				code.value = cart.coupon || '';
+				code.setAttribute( 'part', 'coupon' );
+				field.append( code );
+				const apply = document.createElement( 'button' );
+				apply.type = 'submit';
+				apply.className = 'secondary';
+				apply.setAttribute( 'part', 'button button-secondary' );
+				apply.textContent = t.apply;
+				const said = document.createElement( 'p' );
+				said.className = 'muted';
+				said.setAttribute( 'role', 'status' );
+				said.textContent = cart.coupon_problem || '';
+				form.append( field, apply );
+				form.addEventListener( 'submit', async ( event ) => {
+					event.preventDefault();
+					const typed = code.value.trim();
+					if ( ! typed && ! cart.coupon ) { return; }
+					apply.disabled = true;
+					try {
+						const path = `/carts/${ encodeURIComponent( cart.id ) }/coupon`;
+						await this.api( path, typed ? { method: 'PUT', body: JSON.stringify( { code: typed } ) } : { method: 'DELETE' } );
+						cartStore.set( cart.id );
+					} catch ( err ) {
+						said.textContent = err.userMessage || t.error;
+						apply.disabled = false;
+					}
+				} );
+				box.append( form, said );
+			}
+			box.append( total );
 			if ( this.getAttribute( 'checkout-button' ) !== 'false' ) {
 				const go = document.createElement( 'button' );
 				go.type = 'button';

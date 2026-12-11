@@ -4,7 +4,7 @@ Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.8
+Stable tag: 0.4.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,9 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.4.9 =
+* Discount codes: the cart has a Discount code box. Codes and automatic discounts you set up in Horseman show in the cart with the amount taken off, and the processor charges the discounted total. Add the no-coupon attribute to the cart element to hide the box.
 
 = 0.4.8 =
 * Import from WooCommerce now explains itself: after a check or an import you see, product by product, what needs a look (no price, no photo, a choice spelled two ways, a variation set to "Any") and why anything was left out, with what to do about it. Connection problems are explained in plain words.
