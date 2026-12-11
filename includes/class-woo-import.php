@@ -86,10 +86,15 @@ final class Woo_Import {
 			'options'     => array(),
 			'variants'    => array(),
 		);
+		// Virtual and downloadable products do not ship. Weights go in the
+		// store's WooCommerce unit; Horseman turns them into grams.
+		$item['shipping_required'] = ! $p->is_virtual() && ! $p->is_downloadable();
+		$item['weight_unit']       = (string) get_option( 'woocommerce_weight_unit', 'kg' );
 		if ( ! $p->is_type( array( 'variable', 'variable-subscription' ) ) ) {
 			$item['variants'][] = self::variant( $p, array() );
 			return $item;
 		}
+		$item['shipping_required'] = false; // a variable product ships when any variation does
 
 		// Attributes used for variations: display name and the values on offer.
 		$labels = array();
@@ -155,6 +160,9 @@ final class Woo_Import {
 				}
 				$combos = array_slice( $next, 0, 2000 );
 			}
+			if ( ! $child->is_virtual() && ! $child->is_downloadable() ) {
+				$item['shipping_required'] = true;
+			}
 			foreach ( $combos as $combo ) {
 				$item['variants'][] = self::variant( $child, $combo );
 				foreach ( $combo as $label => $name ) {
@@ -189,6 +197,8 @@ final class Woo_Import {
 			'stock'      => $p->managing_stock() && null !== $p->get_stock_quantity() ? (int) $p->get_stock_quantity() : null,
 			'in_stock'   => (bool) $p->is_in_stock(),
 			'image'      => $image,
+			// A variation without its own weight has its product's.
+			'weight'     => (string) $p->get_weight(),
 		);
 		// WooCommerce Subscriptions products carry their billing period as meta.
 		$period = (string) $p->get_meta( '_subscription_period' );

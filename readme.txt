@@ -4,7 +4,7 @@ Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.9
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,10 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.5.0 =
+* Shipping: when items in the cart ship, the cart says shipping is added at checkout, or shows the shipping price once the cart knows where it goes. The buyer gives their address on Horseman's pay page and picks a rate. Set up zones and rates on the Shipping page of your Horseman dashboard.
+* Import from WooCommerce brings each product's weight (in your WooCommerce weight unit) and whether it ships: virtual and downloadable products do not.
 
 = 0.4.9 =
 * Discount codes: the cart has a Discount code box. Codes and automatic discounts you set up in Horseman show in the cart with the amount taken off, and the processor charges the discounted total. Add the no-coupon attribute to the cart element to hide the box.
