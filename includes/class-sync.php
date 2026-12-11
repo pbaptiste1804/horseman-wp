@@ -109,6 +109,31 @@ final class Sync {
 		);
 	}
 
+	/**
+	 * Video links from Horseman: only YouTube, Vimeo and Cloudflare Stream
+	 * players, and only still pictures from those same services.
+	 *
+	 * @param mixed $raw Videos as sent by Horseman.
+	 */
+	private static function videos( $raw ): array {
+		$players = '#^https://(www\.youtube-nocookie\.com/embed/|player\.vimeo\.com/video/|iframe\.videodelivery\.net/|customer-[a-z0-9]+\.cloudflarestream\.com/)#';
+		$posters = '#^https://(i\.ytimg\.com/vi/|videodelivery\.net/|customer-[a-z0-9]+\.cloudflarestream\.com/)#';
+		$out     = array();
+		foreach ( array_slice( (array) $raw, 0, 6 ) as $v ) {
+			$embed = esc_url_raw( (string) ( $v['embed_url'] ?? '' ), array( 'https' ) );
+			if ( ! is_array( $v ) || ! preg_match( $players, $embed ) ) {
+				continue;
+			}
+			$poster = esc_url_raw( (string) ( $v['poster'] ?? '' ), array( 'https' ) );
+			$out[]  = array(
+				'provider' => sanitize_key( (string) ( $v['provider'] ?? '' ) ),
+				'embed'    => $embed,
+				'poster'   => preg_match( $posters, $poster ) ? $poster : '',
+			);
+		}
+		return $out;
+	}
+
 	private static function snapshot( array $product, int $post_id = 0 ): array {
 		// Photos live in the WordPress media library. Keep the gallery and the
 		// per-variant photos this post already has; the engine sends image URLs only.
@@ -152,6 +177,7 @@ final class Sync {
 			'options'    => $options,
 			'variants'   => $variants,
 			'gallery'    => array_map( 'intval', (array) ( $old['gallery'] ?? array() ) ),
+			'videos'     => self::videos( $product['videos'] ?? array() ),
 		);
 	}
 
@@ -194,6 +220,7 @@ final class Sync {
 		if ( is_wp_error( $result ) ) {
 			return new \WP_REST_Response( array( 'error' => $result->get_error_message() ), 500 );
 		}
+		Woo_Import::adopt_photos( (int) $result, $product_id );
 		return new \WP_REST_Response( array( 'ok' => true, 'post_id' => (int) $result ), 200 );
 	}
 }

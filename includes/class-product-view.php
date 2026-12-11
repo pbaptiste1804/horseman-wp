@@ -226,6 +226,7 @@ final class Product_View {
 			'options'    => $options,
 			'variants'   => $variants,
 			'images'     => $images,
+			'videos'     => array_values( array_filter( (array) ( $snap['videos'] ?? array() ), 'is_array' ) ),
 			'tint'       => self::tint( $post_id ),
 		);
 	}

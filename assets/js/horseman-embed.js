@@ -21,11 +21,24 @@
 	const CURRENCY_KEY = 'horseman-currency';
 
 	const STRINGS = {
-		en: { add: 'Add to cart', buy: 'Buy now', checkout: 'Checkout', empty: 'Your cart is empty.', total: 'Total', remove: 'Remove', notConnected: 'This store is not connected to Horseman yet.', error: 'Something went wrong. Please try again.', qty: 'Quantity', added: 'Added to your cart.', paying: 'Taking you to payment…', notSold: 'Not sold in %s', every: { one: '%s / %u', many: '%s every %n %u', day: 'day', week: 'week', month: 'month', year: 'year', days: 'days', weeks: 'weeks', months: 'months', years: 'years' } },
-		fr: { add: 'Ajouter au panier', buy: 'Acheter', checkout: 'Paiement', empty: 'Votre panier est vide.', total: 'Total', remove: 'Retirer', notConnected: 'Cette boutique n’est pas encore reliée à Horseman.', error: 'Une erreur est survenue. Veuillez réessayer.', qty: 'Quantité', added: 'Ajouté au panier.', paying: 'Redirection vers le paiement…', notSold: 'Non vendu en %s', every: { one: '%s / %u', many: '%s tous les %n %u', day: 'jour', week: 'semaine', month: 'mois', year: 'an', days: 'jours', weeks: 'semaines', months: 'mois', years: 'ans' } },
-		es: { add: 'Añadir al carrito', buy: 'Comprar', checkout: 'Pagar', empty: 'Tu carrito está vacío.', total: 'Total', remove: 'Quitar', notConnected: 'Esta tienda aún no está conectada a Horseman.', error: 'Algo salió mal. Inténtalo de nuevo.', qty: 'Cantidad', added: 'Añadido al carrito.', paying: 'Te llevamos al pago…', notSold: 'No se vende en %s', every: { one: '%s / %u', many: '%s cada %n %u', day: 'día', week: 'semana', month: 'mes', year: 'año', days: 'días', weeks: 'semanas', months: 'meses', years: 'años' } },
-		de: { add: 'In den Warenkorb', buy: 'Jetzt kaufen', checkout: 'Zur Kasse', empty: 'Ihr Warenkorb ist leer.', total: 'Summe', remove: 'Entfernen', notConnected: 'Dieser Shop ist noch nicht mit Horseman verbunden.', error: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', qty: 'Menge', added: 'Zum Warenkorb hinzugefügt.', paying: 'Weiter zur Zahlung…', notSold: 'Nicht in %s erhältlich', every: { one: '%s / %u', many: '%s alle %n %u', day: 'Tag', week: 'Woche', month: 'Monat', year: 'Jahr', days: 'Tage', weeks: 'Wochen', months: 'Monate', years: 'Jahre' } },
-		ht: { add: 'Mete nan panye', buy: 'Achte kounye a', checkout: 'Peye', empty: 'Panye w vid.', total: 'Total', remove: 'Retire', notConnected: 'Magazen sa a poko konekte ak Horseman.', error: 'Gen yon pwoblèm. Tanpri eseye ankò.', qty: 'Kantite', added: 'Li nan panye w.', paying: 'N ap mennen w al peye…', notSold: 'Pa vann an %s', every: { one: '%s / %u', many: '%s chak %n %u', day: 'jou', week: 'semèn', month: 'mwa', year: 'ane', days: 'jou', weeks: 'semèn', months: 'mwa', years: 'ane' } }
+		en: { video: 'Play video', add: 'Add to cart', buy: 'Buy now', checkout: 'Checkout', empty: 'Your cart is empty.', total: 'Total', remove: 'Remove', notConnected: 'This store is not connected to Horseman yet.', error: 'Something went wrong. Please try again.', qty: 'Quantity', added: 'Added to your cart.', paying: 'Taking you to payment…', notSold: 'Not sold in %s', every: { one: '%s / %u', many: '%s every %n %u', day: 'day', week: 'week', month: 'month', year: 'year', days: 'days', weeks: 'weeks', months: 'months', years: 'years' } },
+		fr: { video: 'Lire la vidéo', add: 'Ajouter au panier', buy: 'Acheter', checkout: 'Paiement', empty: 'Votre panier est vide.', total: 'Total', remove: 'Retirer', notConnected: 'Cette boutique n’est pas encore reliée à Horseman.', error: 'Une erreur est survenue. Veuillez réessayer.', qty: 'Quantité', added: 'Ajouté au panier.', paying: 'Redirection vers le paiement…', notSold: 'Non vendu en %s', every: { one: '%s / %u', many: '%s tous les %n %u', day: 'jour', week: 'semaine', month: 'mois', year: 'an', days: 'jours', weeks: 'semaines', months: 'mois', years: 'ans' } },
+		es: { video: 'Ver el vídeo', add: 'Añadir al carrito', buy: 'Comprar', checkout: 'Pagar', empty: 'Tu carrito está vacío.', total: 'Total', remove: 'Quitar', notConnected: 'Esta tienda aún no está conectada a Horseman.', error: 'Algo salió mal. Inténtalo de nuevo.', qty: 'Cantidad', added: 'Añadido al carrito.', paying: 'Te llevamos al pago…', notSold: 'No se vende en %s', every: { one: '%s / %u', many: '%s cada %n %u', day: 'día', week: 'semana', month: 'mes', year: 'año', days: 'días', weeks: 'semanas', months: 'meses', years: 'años' } },
+		de: { video: 'Video abspielen', add: 'In den Warenkorb', buy: 'Jetzt kaufen', checkout: 'Zur Kasse', empty: 'Ihr Warenkorb ist leer.', total: 'Summe', remove: 'Entfernen', notConnected: 'Dieser Shop ist noch nicht mit Horseman verbunden.', error: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.', qty: 'Menge', added: 'Zum Warenkorb hinzugefügt.', paying: 'Weiter zur Zahlung…', notSold: 'Nicht in %s erhältlich', every: { one: '%s / %u', many: '%s alle %n %u', day: 'Tag', week: 'Woche', month: 'Monat', year: 'Jahr', days: 'Tage', weeks: 'Wochen', months: 'Monate', years: 'Jahre' } },
+		ht: { video: 'Gade videyo a', add: 'Mete nan panye', buy: 'Achte kounye a', checkout: 'Peye', empty: 'Panye w vid.', total: 'Total', remove: 'Retire', notConnected: 'Magazen sa a poko konekte ak Horseman.', error: 'Gen yon pwoblèm. Tanpri eseye ankò.', qty: 'Kantite', added: 'Li nan panye w.', paying: 'N ap mennen w al peye…', notSold: 'Pa vann an %s', every: { one: '%s / %u', many: '%s chak %n %u', day: 'jou', week: 'semèn', month: 'mwa', year: 'ane', days: 'jou', weeks: 'semèn', months: 'mwa', years: 'ane' } }
+	};
+
+	/* Players a product video may load. Anything else is ignored. */
+	const VIDEO_PLAYER = /^https:\/\/(www\.youtube-nocookie\.com\/embed\/|player\.vimeo\.com\/video\/|iframe\.videodelivery\.net\/|customer-[a-z0-9]+\.cloudflarestream\.com\/)/;
+	const videoFrame = ( src, title ) => {
+		if ( ! VIDEO_PLAYER.test( src ) ) { return null; }
+		const frame = document.createElement( 'iframe' );
+		frame.src = src;
+		frame.title = title || 'Video';
+		frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+		frame.allowFullscreen = true;
+		frame.referrerPolicy = 'strict-origin-when-cross-origin';
+		return frame;
 	};
 
 	const SHARED_CSS = `
@@ -37,6 +50,8 @@
 		p { margin: 0; }
 		.muted { color: var(--horseman-muted, #666); }
 		.price { font-size: 1.25em; font-weight: 700; }
+		.videos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+		.player { inline-size: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: calc(var(--horseman-radius, 0.75rem) * 0.66); background: #000; }
 		.photo img { display: block; inline-size: 100%; block-size: auto; border-radius: calc(var(--horseman-radius, 0.75rem) * 0.66); }
 		button { font: inherit; font-weight: 700; min-block-size: 2.75rem; padding: 0 1.25rem; border-radius: calc(var(--horseman-radius, 0.75rem) * 0.75); border: 0; background: var(--horseman-accent, #141210); color: var(--horseman-accent-text, #fff); cursor: pointer; }
 		button.secondary { background: transparent; color: inherit; border: 1px solid var(--horseman-line, #ddd); }
@@ -462,9 +477,18 @@
 			const sync = ( announce ) => {
 				const i = active();
 				thumbs.forEach( ( t, n ) => t.setAttribute( 'aria-current', String( n === i ) ) );
+				slides.forEach( ( slide, n ) => { if ( n !== i && slide.hmPlay ) { slide.replaceChildren( slide.hmPlay ); slide.hmPlay = null; } } );
 				if ( announce && status && slides[ i ] ) { status.textContent = slides[ i ].getAttribute( 'aria-label' ); }
 			};
 			thumbs.forEach( ( t ) => t.addEventListener( 'click', () => this.showSlide( Number( t.dataset.go ), true ) ) );
+			track.addEventListener( 'click', ( event ) => {
+				const play = event.target.closest( '[data-horseman-video]' );
+				const frame = play && videoFrame( play.dataset.horsemanVideo, play.dataset.title );
+				if ( ! frame ) { return; }
+				const slide = play.parentElement;
+				slide.hmPlay = play;
+				slide.replaceChildren( frame );
+			} );
 			if ( 'onscrollend' in window ) {
 				track.addEventListener( 'scrollend', () => sync( true ) );
 			} else {
@@ -634,6 +658,25 @@
 				img.src = shot.url;
 				pic.append( img );
 				box.append( pic );
+			}
+			const clips = ( Array.isArray( p.video_sources ) ? p.video_sources : [] ).filter( ( v ) => v && VIDEO_PLAYER.test( v.embed_url || '' ) );
+			if ( clips.length && ! this.hasAttribute( 'no-video' ) ) {
+				const list = document.createElement( 'div' );
+				list.className = 'videos';
+				clips.forEach( ( clip, n ) => {
+					const play = document.createElement( 'button' );
+					play.type = 'button';
+					play.className = 'secondary';
+					play.textContent = clips.length > 1 ? `${ t.video } ${ n + 1 }` : t.video;
+					play.addEventListener( 'click', () => {
+						const frame = videoFrame( clip.embed_url, `${ p.name }: ${ t.video }` );
+						frame.className = 'player';
+						( box.querySelector( '.player, .photo' ) || list ).replaceWith( frame );
+						if ( ! list.isConnected ) { frame.after( list ); }
+					} );
+					list.append( play );
+				} );
+				box.append( list );
 			}
 			box.append( title );
 			if ( p.summary ) {

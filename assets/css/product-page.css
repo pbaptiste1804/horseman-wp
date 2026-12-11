@@ -209,6 +209,80 @@ horseman-product[layout="page"] {
 	outline-offset: 2px;
 }
 
+/* Video slides: a still picture and a play button. The player itself is only
+   loaded after the tap. */
+.hm-stage__slide--video,
+.hm-page[data-photo="cutout"] .hm-stage__slide--video {
+	padding: clamp(1rem, 6cqi, 3rem);
+}
+.hm-video {
+	position: relative;
+	display: grid;
+	place-items: center;
+	inline-size: 100%;
+	aspect-ratio: 16 / 9;
+	padding: 0;
+	border: 0;
+	border-radius: calc(var(--hm-radius) * 0.6);
+	background: var(--hm-ink);
+	overflow: hidden;
+	cursor: pointer;
+}
+.hm-stage__slide .hm-video img,
+.hm-page[data-photo="cutout"] .hm-stage__slide .hm-video img {
+	grid-area: 1 / 1;
+	inline-size: 100%;
+	block-size: 100%;
+	max-inline-size: none;
+	max-block-size: none;
+	object-fit: cover;
+	border-radius: 0;
+	box-shadow: none;
+	transform: none;
+	mix-blend-mode: normal;
+}
+.hm-video__play {
+	grid-area: 1 / 1;
+	z-index: 1;
+	inline-size: 4rem;
+	block-size: 4rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, #fff 88%, transparent);
+}
+.hm-video__play::after {
+	content: "";
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	background: var(--hm-ink);
+	clip-path: polygon(40% 30%, 40% 70%, 70% 50%);
+}
+.hm-video:focus-visible {
+	outline: 3px solid var(--hm-ink);
+	outline-offset: 3px;
+}
+.hm-stage__slide--video iframe {
+	inline-size: 100%;
+	aspect-ratio: 16 / 9;
+	border: 0;
+	border-radius: calc(var(--hm-radius) * 0.6);
+	background: #000;
+}
+.hm-thumb--video {
+	position: relative;
+	background: var(--hm-ink);
+}
+.hm-thumb--video img {
+	mix-blend-mode: normal;
+}
+.hm-thumb--video::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: #fff;
+	clip-path: polygon(38% 30%, 38% 70%, 70% 50%);
+}
+
 /* ---------- Buy box ---------- */
 
 .hm-buy__inner {

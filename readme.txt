@@ -2,9 +2,9 @@
 Contributors: gatorgeeks
 Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.5
+Stable tag: 0.4.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,12 +35,17 @@ This plugin connects your site to the Horseman service, run by GatorGeeks, to sh
 * When a shopper adds something to the cart or changes a quantity in it, their browser sends the product, the option they chose, the quantity and the currency they picked. A cart number and the chosen currency are kept in the browser's local storage so the cart is still there when they come back.
 * When a shopper checks out, their browser sends the cart, the site's language and the address of the page to return to after paying. For a subscription paid through Paystack, Flutterwave, PayPal or Square, Horseman emails the shopper before each renewal, in that language.
 * When you press "Test connection" on the settings screen, your site sends your store ID and secret key to the Horseman API to check them, along with the plugin's version.
-* When you press "Send to Horseman" under Get help on the settings screen, your site sends your message, the email address you entered, your site's address, its WordPress, PHP, theme and plugin versions, and the last connection test error, so Horseman support can answer. These two buttons are the only requests your server makes on its own.
+* When you press "Check my products" or "Import" on the Import from WooCommerce screen, your site sends your WooCommerce products to the Horseman API: names, descriptions, prices, SKUs, stock, categories and photo addresses, with your store ID and secret key. No customer or order data is sent.
+* When you press "Send to Horseman" under Get help on the settings screen, your site sends your message, the email address you entered, your site's address, its WordPress, PHP, theme and plugin versions, and the last connection test error, so Horseman support can answer. These buttons are the only requests your server makes on its own.
 * As with any web request, the Horseman API also receives the visitor's IP address and browser type.
 
 **Horseman product sync (to your site)**
 
 * When you change a product in Horseman, Horseman sends its name, summary, prices, options and stock to this site's sync address so the product page stays up to date. Each request is signed with your sync signing secret and refused if the signature does not match or was already used.
+
+**Product videos: YouTube, Vimeo and Cloudflare Stream**
+
+* Only when you add a video link to a product in Horseman. The product page shows a still picture for the video, loaded from YouTube (https://i.ytimg.com) or Cloudflare Stream (https://videodelivery.net or your own cloudflarestream.com address) when that slide comes into view. The video player itself is loaded from YouTube (https://www.youtube-nocookie.com), Vimeo (https://player.vimeo.com) or Cloudflare Stream only after the shopper taps Play; from then on that service receives the shopper's IP address and browser type and may set cookies. Terms and privacy: YouTube (https://www.youtube.com/t/terms, https://policies.google.com/privacy), Vimeo (https://vimeo.com/terms, https://vimeo.com/privacy), Cloudflare (https://www.cloudflare.com/terms/, https://www.cloudflare.com/privacypolicy/).
 
 **Payment processors: Stripe, Paystack, Flutterwave, PayPal and Square**
 
@@ -107,6 +112,11 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.4.6 =
+* Import from WooCommerce: a new screen under Horseman copies your WooCommerce products, variations, prices, stock and photos into your Horseman store. You see what will be imported before anything is saved, WooCommerce is never changed, and running it again updates instead of duplicating.
+* Product videos: YouTube, Vimeo and Cloudflare Stream links added in Horseman show as slides in the product gallery. The player loads only when a shopper taps it. The drop-in product element gets a Play video button; add the no-video attribute to hide it.
+* Tested with WordPress 7.2.
 
 = 0.4.5 =
 * The drop-in product element shows the product's main photo, loaded at the size it is drawn at, in WebP where the browser reads it. Add the no-photo attribute to hide it.

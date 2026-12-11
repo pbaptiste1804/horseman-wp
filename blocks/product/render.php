@@ -42,7 +42,9 @@ if ( ! empty( $horseman_d['tint']['stage'] ) ) {
 $horseman_photo = empty( $horseman_d['tint']['cutout'] ) ? 'print' : 'cutout';
 $horseman_price = \Horseman\Product_View::price_label( $horseman_d );
 $horseman_desc  = trim( (string) get_post_field( 'post_content', $horseman_post_id ) );
-$horseman_total = count( $horseman_images );
+$horseman_videos = (array) ( $horseman_d['videos'] ?? array() );
+$horseman_shots  = count( $horseman_images );
+$horseman_total  = $horseman_shots + count( $horseman_videos );
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'horseman-page-wrap' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 <horseman-product product="<?php echo esc_attr( $horseman_d['id'] ); ?>" layout="page" <?php echo \Horseman\Blocks::element_attributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
@@ -56,6 +58,17 @@ $horseman_total = count( $horseman_images );
 					<img src="<?php echo esc_url( $horseman_img['src'] ); ?>" srcset="<?php echo esc_attr( $horseman_img['srcset'] ); ?>" sizes="(min-width: 960px) 55vw, 100vw" alt="<?php echo esc_attr( $horseman_img['alt'] ); ?>" <?php echo 0 === $horseman_i ? 'fetchpriority="high"' : 'loading="lazy"'; ?> decoding="async">
 				</figure>
 			<?php endforeach; ?>
+			<?php foreach ( $horseman_videos as $horseman_i => $horseman_video ) : ?>
+				<figure class="hm-stage__slide hm-stage__slide--video" role="group" aria-roledescription="<?php esc_attr_e( 'slide', 'horseman' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: slide number, 2: number of slides */ __( 'Video, %1$d of %2$d', 'horseman' ), $horseman_shots + $horseman_i + 1, $horseman_total ) ); ?>" data-index="<?php echo (int) ( $horseman_shots + $horseman_i ); ?>">
+					<button type="button" class="hm-video" data-horseman-video="<?php echo esc_url( $horseman_video['embed'] ); ?>" data-title="<?php echo esc_attr( sprintf( /* translators: %s: product name */ __( 'Video of %s', 'horseman' ), $horseman_d['name'] ) ); ?>">
+						<?php if ( '' !== $horseman_video['poster'] ) : ?>
+							<img src="<?php echo esc_url( $horseman_video['poster'] ); ?>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+						<?php endif; ?>
+						<span class="hm-video__play" aria-hidden="true"></span>
+						<span class="hm-visually-hidden"><?php echo esc_html( sprintf( /* translators: %d: video number */ __( 'Play video %d', 'horseman' ), $horseman_i + 1 ) ); ?></span>
+					</button>
+				</figure>
+			<?php endforeach; ?>
 		</div>
 		<?php if ( $horseman_total > 1 ) : ?>
 			<div class="hm-stage__thumbs" role="group" aria-label="<?php esc_attr_e( 'Choose a photo', 'horseman' ); ?>">
@@ -63,6 +76,14 @@ $horseman_total = count( $horseman_images );
 					<button type="button" class="hm-thumb" data-go="<?php echo (int) $horseman_i; ?>" <?php echo 0 === $horseman_i ? 'aria-current="true"' : ''; ?>>
 						<img src="<?php echo esc_url( $horseman_img['thumb'] ); ?>" alt="" loading="lazy" decoding="async">
 						<span class="hm-visually-hidden"><?php echo esc_html( sprintf( /* translators: %d: photo number */ __( 'Show photo %d', 'horseman' ), $horseman_i + 1 ) ); ?></span>
+					</button>
+				<?php endforeach; ?>
+				<?php foreach ( $horseman_videos as $horseman_i => $horseman_video ) : ?>
+					<button type="button" class="hm-thumb hm-thumb--video" data-go="<?php echo (int) ( $horseman_shots + $horseman_i ); ?>">
+						<?php if ( '' !== $horseman_video['poster'] ) : ?>
+							<img src="<?php echo esc_url( $horseman_video['poster'] ); ?>" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+						<?php endif; ?>
+						<span class="hm-visually-hidden"><?php echo esc_html( sprintf( /* translators: %d: video number */ __( 'Show video %d', 'horseman' ), $horseman_i + 1 ) ); ?></span>
 					</button>
 				<?php endforeach; ?>
 			</div>
