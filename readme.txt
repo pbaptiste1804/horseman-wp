@@ -4,7 +4,7 @@ Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.7
+Stable tag: 0.4.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,8 +36,12 @@ This plugin connects your site to the Horseman service, run by GatorGeeks, to sh
 * When a shopper checks out, their browser sends the cart, the site's language and the address of the page to return to after paying. For a subscription paid through Paystack, Flutterwave, PayPal or Square, Horseman emails the shopper before each renewal, in that language.
 * When you press "Test connection" on the settings screen, your site sends your store ID and secret key to the Horseman API to check them, along with the plugin's version.
 * When you press "Check my products" or "Import" on the Import from WooCommerce screen, your site sends your WooCommerce products to the Horseman API: names, descriptions, prices, SKUs, stock, categories and photo addresses, with your store ID and secret key. No customer or order data is sent.
-* When you press "Send to Horseman" under Get help on the settings screen, your site sends your message, the email address you entered, your site's address, its WordPress, PHP, theme and plugin versions, and the last connection test error, so Horseman support can answer. These buttons are the only requests your server makes on its own.
+* When you press "Send to Horseman" under Get help on the settings screen, your site sends your message, the email address you entered, your site's address, its WordPress, PHP, WooCommerce, theme and plugin versions, the last connection test error and the last import report, so Horseman support can answer. These buttons are the only requests your server makes on its own.
 * As with any web request, the Horseman API also receives the visitor's IP address and browser type.
+
+**Support access (to your site, only if you create a code)**
+
+* Off unless an administrator of your site creates a support access code on the Horseman settings screen, or ticks the box in the Get help form. Horseman cannot create a code. While a code is valid (7 days, or until you press Cancel access), a request that carries it can read from this site: its WordPress, PHP, WooCommerce and plugin versions, the names and versions of active plugins, whether your store keys are saved (never the keys), your WooCommerce products as the import reads them, and the last import report. It cannot read customers, orders or passwords, cannot log in and cannot change anything. If you tick the box in the Get help form, the code and this site's address for it are sent to Horseman with your message.
 
 **Horseman product sync (to your site)**
 
@@ -112,6 +116,11 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.4.8 =
+* Import from WooCommerce now explains itself: after a check or an import you see, product by product, what needs a look (no price, no photo, a choice spelled two ways, a variation set to "Any") and why anything was left out, with what to do about it. Connection problems are explained in plain words.
+* Support access: you can create an access code that lets Horseman support read this site's import details for 7 days. Only an administrator of your site can create it, it is read only, it is not a login, and you can cancel it at any moment.
+* The help form attaches the last import report and your WooCommerce version.
 
 = 0.4.7 =
 * Import from WooCommerce: published products only, with a box to tick for drafts and private products. Variations whose option value is spelled differently from the product's (such as "Kinky Curly" and "Kinky curly") now come over instead of being left out.

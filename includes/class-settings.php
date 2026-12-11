@@ -128,7 +128,20 @@ final class Settings {
 			exit;
 		}
 		$theme   = wp_get_theme();
-		$context = array(
+		// Only when the administrator ticked the box: make a fresh access code
+		// and send it along. Nothing is created otherwise.
+		$access = array();
+		if ( isset( $_POST['horseman_grant_access'] ) ) {
+			$access = array(
+				'support_code'  => Support_Access::create(),
+				'support_url'   => Support_Access::address(),
+				'support_until' => gmdate( 'Y-m-d H:i', time() + Support_Access::DAYS * DAY_IN_SECONDS ) . ' UTC',
+			);
+		}
+		$report  = get_option( Woo_Import::REPORT, array() );
+		$context = $access + array(
+			'last_import'    => is_array( $report ) && $report ? wp_json_encode( $report ) : '',
+			'woocommerce'    => defined( 'WC_VERSION' ) ? WC_VERSION : '',
 			'site'           => home_url( '/' ),
 			'plugin_version' => HORSEMAN_VERSION,
 			'wordpress'      => get_bloginfo( 'version' ),
@@ -228,6 +241,8 @@ final class Settings {
 			$prefill = $help['message'] ?? ( 'fail' === $test && $error ? sprintf( /* translators: %s: error message from the connection test */ __( "Test connection fails with: %s\n\n", 'horseman' ), $error ) : '' );
 			$user    = wp_get_current_user();
 			?>
+			<?php Support_Access::render(); ?>
+
 			<h2 id="horseman-help"><?php esc_html_e( 'Get help', 'horseman' ); ?></h2>
 			<?php if ( ! empty( $help['sent'] ) ) : ?>
 				<div class="notice notice-success inline"><p>
@@ -241,7 +256,7 @@ final class Settings {
 			<?php elseif ( ! empty( $help['error'] ) ) : ?>
 				<div class="notice notice-error inline"><p><?php echo esc_html( $help['error'] ); ?></p></div>
 			<?php endif; ?>
-			<p><?php esc_html_e( 'Write what you need. A person at Horseman reads every message. Your store, this site\'s WordPress, PHP and plugin versions, and any connection error are attached for you.', 'horseman' ); ?></p>
+			<p><?php esc_html_e( 'Write what you need. A person at Horseman reads every message. Your store, this site\'s WordPress, PHP, WooCommerce and plugin versions, any connection error and the last import report are attached for you.', 'horseman' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="horseman_help">
 				<?php wp_nonce_field( 'horseman_help' ); ?>
@@ -251,8 +266,18 @@ final class Settings {
 						<td><textarea id="horseman-message" name="horseman_message" rows="5" class="large-text" required><?php echo esc_textarea( (string) $prefill ); ?></textarea></td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="horseman-email"><?php esc_html_e( 'Answer me at', 'horseman' ); ?></label></th>
-						<td><input type="email" id="horseman-email" name="horseman_email" class="regular-text" required value="<?php echo esc_attr( $user->user_email ); ?>" autocomplete="email"></td>
+						<th scope="row"><label for="horseman-email"><?php esc_html_e( 'Your email address', 'horseman' ); ?></label></th>
+						<td>
+							<input type="email" id="horseman-email" name="horseman_email" class="regular-text" required value="<?php echo esc_attr( $user->user_email ); ?>" autocomplete="email" aria-describedby="horseman-email-help">
+							<p class="description" id="horseman-email-help"><?php esc_html_e( 'Required. Support answers here, and uses it to find your store.', 'horseman' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Support access', 'horseman' ); ?></th>
+						<td>
+							<label><input type="checkbox" name="horseman_grant_access" value="1" aria-describedby="horseman-grant-help"> <?php esc_html_e( 'Create a support access code and send it with this message', 'horseman' ); ?></label>
+							<p class="description" id="horseman-grant-help"><?php echo esc_html( sprintf( /* translators: %d: number of days */ __( 'Your choice, and off unless you tick it. The code lets Horseman support read the import details of this site for %d days: versions, your products as the import reads them, and the last import report. It is not a login and cannot change anything. Cancel it at any time under Support access above. Ticking this replaces any code you made earlier.', 'horseman' ), Support_Access::DAYS ) ); ?></p>
+						</td>
 					</tr>
 				</table>
 				<?php submit_button( __( 'Send to Horseman', 'horseman' ), 'primary', 'submit', false ); ?>

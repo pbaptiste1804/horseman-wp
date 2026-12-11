@@ -13,8 +13,16 @@ defined( 'ABSPATH' ) || exit;
 
 final class Woo_Import {
 
+	/**
+	 * Things noticed while reading products, for the seller to see.
+	 *
+	 * @var array<int,array{name:string,reason:string}>
+	 */
+	private static $notes = array();
+
 	const PAGE  = 'horseman-woo-import';
-	const MAP   = 'horseman_woo_map';
+	const MAP    = 'horseman_woo_map';
+	const REPORT = 'horseman_woo_last_import';
 	const BATCH = 100;
 	const LIMIT = 1000;
 
@@ -129,10 +137,16 @@ final class Woo_Import {
 						$offers[ $key ][ $picked ] = $picked;
 						$values[ $picked ]         = $picked;
 						$found                     = $picked;
+						self::note( $p->get_name(), sprintf( /* translators: 1: option value, 2: option name */ __( 'a variation uses "%1$s", which is not in the list of %2$s choices on the product. We added it so nothing is lost. In WooCommerce, add it to the attributes of the product to keep things tidy.', 'horseman' ), $picked, $labels[ $key ] ) );
+					} elseif ( (string) $values[ $found ] !== $picked && sanitize_title( (string) $values[ $found ] ) === sanitize_title( $picked ) ) {
+						self::note( $p->get_name(), sprintf( /* translators: 1: value on the variation, 2: value on the product */ __( 'a variation spells a choice "%1$s" and the product spells it "%2$s". We used the spelling on the product.', 'horseman' ), $picked, (string) $values[ $found ] ) );
 					}
 					$picked = $found;
 				}
 				$names  = '' === $picked ? array_values( $values ) : array( $values[ $picked ] );
+				if ( '' === $picked && count( $values ) > 1 ) {
+					self::note( $p->get_name(), sprintf( /* translators: %s: option name */ __( 'a variation is set to "Any %s". Horseman needs one variation for each choice, so we made one for each, all at the same price.', 'horseman' ), $labels[ $key ] ) );
+				}
 				$next   = array();
 				foreach ( $combos as $combo ) {
 					foreach ( $names as $name ) {
@@ -187,14 +201,55 @@ final class Woo_Import {
 		return $out;
 	}
 
+	private static function note( string $name, string $reason ): void {
+		self::$notes[] = array(
+			'name'   => $name,
+			'reason' => $reason,
+		);
+	}
+
+	/**
+	 * Turn a failed request into words a shop owner can act on.
+	 *
+	 * @param \WP_Error|array<string,mixed> $response What wp_remote_post returned.
+	 */
+	private static function explain( $response ): string {
+		if ( is_wp_error( $response ) ) {
+			$msg = $response->get_error_message();
+			if ( false !== stripos( $msg, 'timed out' ) || false !== stripos( $msg, 'timeout' ) ) {
+				return __( 'Horseman took too long to answer, so nothing was imported. This is usually a slow moment on the network. Wait a minute and press the button again; products already imported are updated, never duplicated.', 'horseman' );
+			}
+			/* translators: %s: technical error message */
+			return sprintf( __( 'This site could not reach Horseman, so nothing was imported. Your host may be blocking outgoing connections. The technical message is: %s', 'horseman' ), $msg );
+		}
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+		$said = is_array( $body ) && isset( $body['error']['message'] ) ? (string) $body['error']['message'] : '';
+		if ( 401 === $code || 403 === $code ) {
+			return __( 'Horseman did not accept the secret key saved on this site, so nothing was imported. Copy the secret key again from the Developers page of your Horseman dashboard, save it on the Horseman settings screen, and press Test connection.', 'horseman' );
+		}
+		if ( 404 === $code ) {
+			return __( 'Horseman does not know this store ID, so nothing was imported. Check the Store ID on the Horseman settings screen against the Developers page of your dashboard.', 'horseman' );
+		}
+		if ( 413 === $code ) {
+			return __( 'This batch of products was too big to send. Please tell Horseman support with the Get help form; your products are safe and nothing was changed.', 'horseman' );
+		}
+		if ( $code >= 500 ) {
+			return __( 'Horseman had a problem on its side, so the import stopped. Nothing is lost: wait a few minutes and run it again. If it keeps happening, use the Get help form on the Horseman settings screen.', 'horseman' );
+		}
+		/* translators: 1: HTTP status code, 2: message from Horseman */
+		return sprintf( __( 'Horseman did not accept the import (status %1$d). %2$s', 'horseman' ), $code, $said );
+	}
+
 	/**
 	 * Every WooCommerce product Horseman can take, and the ones it cannot.
 	 *
 	 * @param bool $drafts True to include drafts and private products too.
-	 * @return array{items:array<int,array<string,mixed>>,left_out:array<int,array{name:string,reason:string}>}
+	 * @return array{items:array<int,array<string,mixed>>,left_out:array<int,array{name:string,reason:string}>,notes:array<int,array{name:string,reason:string}>}
 	 */
 	public static function collect( bool $drafts = false ): array {
-		$items    = array();
+		self::$notes = array();
+		$items       = array();
 		$left_out = array();
 		$products = wc_get_products(
 			array(
@@ -218,6 +273,7 @@ final class Woo_Import {
 		return array(
 			'items'    => $items,
 			'left_out' => $left_out,
+			'notes'    => array_values( array_unique( self::$notes, SORT_REGULAR ) ),
 		);
 	}
 
@@ -238,6 +294,7 @@ final class Woo_Import {
 			'updated'  => 0,
 			'skipped'  => array(),
 			'products' => array(),
+			'warnings' => array(),
 		);
 		foreach ( array_chunk( $items, self::BATCH ) as $batch ) {
 			$response = wp_remote_post(
@@ -259,18 +316,20 @@ final class Woo_Import {
 					),
 				)
 			);
-			if ( is_wp_error( $response ) ) {
-				return $response;
-			}
-			$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-			if ( 200 !== wp_remote_retrieve_response_code( $response ) || ! is_array( $body ) ) {
-				$msg = is_array( $body ) && isset( $body['error']['message'] ) ? (string) $body['error']['message'] : __( 'Horseman did not accept the import. Check your keys with Test connection.', 'horseman' );
+			$body = is_wp_error( $response ) ? null : json_decode( (string) wp_remote_retrieve_body( $response ), true );
+			if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) || ! is_array( $body ) ) {
+				$msg = self::explain( $response );
+				if ( $total['products'] ) {
+					/* translators: %d: number of products */
+					$msg .= ' ' . sprintf( __( '%d products had already gone through before it stopped; running it again picks up the rest.', 'horseman' ), count( $total['products'] ) );
+				}
 				return new \WP_Error( 'horseman_import_failed', $msg );
 			}
 			$total['created'] += (int) ( $body['created'] ?? 0 );
 			$total['updated'] += (int) ( $body['updated'] ?? 0 );
 			$total['skipped']  = array_merge( $total['skipped'], (array) ( $body['skipped'] ?? array() ) );
 			$total['products'] = array_merge( $total['products'], (array) ( $body['products'] ?? array() ) );
+			$total['warnings'] = array_merge( $total['warnings'], (array) ( $body['warnings'] ?? array() ) );
 		}
 		return $total;
 	}
@@ -288,6 +347,7 @@ final class Woo_Import {
 			'run'      => $run,
 			'drafts'   => $drafts,
 			'left_out' => $data['left_out'],
+			'notes'    => $data['notes'],
 		);
 		if ( is_wp_error( $res ) ) {
 			$note['error'] = $res->get_error_message();
@@ -312,6 +372,21 @@ final class Woo_Import {
 				}
 			}
 		}
+		// Keep a short report of the last try, for the seller and, if they
+		// grant access, for Horseman support.
+		update_option(
+			self::REPORT,
+			array(
+				'at'       => gmdate( 'c' ),
+				'kind'     => $run ? 'import' : 'check',
+				'error'    => (string) ( $note['error'] ?? '' ),
+				'created'  => (int) ( $note['created'] ?? 0 ),
+				'updated'  => (int) ( $note['updated'] ?? 0 ),
+				'left_out' => array_merge( $data['left_out'], (array) ( $note['skipped'] ?? array() ) ),
+				'warnings' => array_merge( $data['notes'], (array) ( $note['warnings'] ?? array() ) ),
+			),
+			false
+		);
 		set_transient( 'horseman_woo_import_' . get_current_user_id(), $note, 10 * MINUTE_IN_SECONDS );
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE ) );
 		exit;
@@ -393,7 +468,8 @@ final class Woo_Import {
 			<p><?php esc_html_e( 'Copy your WooCommerce products into your Horseman store. WooCommerce and its products are not changed, so your shop keeps selling while you set up.', 'horseman' ); ?></p>
 
 			<?php if ( ! empty( $note['error'] ) ) : ?>
-				<div class="notice notice-error inline"><p><?php echo esc_html( $note['error'] ); ?></p></div>
+				<div class="notice notice-error inline"><p><?php echo esc_html( $note['error'] ); ?></p>
+				<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=' . Settings::PAGE ) . '#horseman-help' ); ?>"><?php esc_html_e( 'Ask Horseman support for help', 'horseman' ); ?></a></p></div>
 			<?php elseif ( $note && ! empty( $note['run'] ) ) : ?>
 				<div class="notice notice-success inline"><p>
 					<?php echo esc_html( sprintf( /* translators: 1: products added, 2: products updated */ __( 'Done. %1$d added and %2$d updated in Horseman. They appear under Horseman products on this site within a minute.', 'horseman' ), (int) $note['created'], (int) $note['updated'] ) ); ?>
@@ -420,8 +496,21 @@ final class Woo_Import {
 				</form>
 			<?php endif; ?>
 
+			<?php
+			$look = array_merge( (array) ( $note['notes'] ?? array() ), (array) ( $note['warnings'] ?? array() ) );
+			if ( $look ) :
+				?>
+				<h2><?php esc_html_e( 'Worth a look', 'horseman' ); ?></h2>
+				<p><?php esc_html_e( 'These products come over, with something you may want to fix.', 'horseman' ); ?></p>
+				<ul class="ul-disc">
+					<?php foreach ( $look as $row ) : ?>
+						<li><strong><?php echo esc_html( (string) ( $row['name'] ?? '' ) ); ?></strong>: <?php echo esc_html( (string) ( $row['reason'] ?? '' ) ); ?></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+
 			<?php if ( $left_out ) : ?>
-				<h2><?php esc_html_e( 'Left out', 'horseman' ); ?></h2>
+				<h2><?php esc_html_e( 'Left out, and why', 'horseman' ); ?></h2>
 				<ul class="ul-disc">
 					<?php foreach ( $left_out as $row ) : ?>
 						<li><strong><?php echo esc_html( $row['name'] ); ?></strong>: <?php echo esc_html( $row['reason'] ); ?></li>
