@@ -114,7 +114,25 @@ final class Woo_Import {
 			$combos = array( array() );
 			foreach ( $offers as $key => $values ) {
 				$picked = (string) ( $child->get_attributes()[ $key ] ?? '' );
-				$names  = '' === $picked ? array_values( $values ) : array( $values[ $picked ] ?? $picked );
+				if ( '' !== $picked && ! isset( $values[ $picked ] ) ) {
+					// WooCommerce matches a variation's value loosely: "Kinky Curly" on
+					// the variation is "Kinky curly" on the product. Do the same, and
+					// keep a value the product no longer lists instead of losing it.
+					$found = '';
+					foreach ( $values as $slug => $name ) {
+						if ( sanitize_title( (string) $slug ) === sanitize_title( $picked ) || sanitize_title( $name ) === sanitize_title( $picked ) ) {
+							$found = (string) $slug;
+							break;
+						}
+					}
+					if ( '' === $found ) {
+						$offers[ $key ][ $picked ] = $picked;
+						$values[ $picked ]         = $picked;
+						$found                     = $picked;
+					}
+					$picked = $found;
+				}
+				$names  = '' === $picked ? array_values( $values ) : array( $values[ $picked ] );
 				$next   = array();
 				foreach ( $combos as $combo ) {
 					foreach ( $names as $name ) {
@@ -172,15 +190,16 @@ final class Woo_Import {
 	/**
 	 * Every WooCommerce product Horseman can take, and the ones it cannot.
 	 *
+	 * @param bool $drafts True to include drafts and private products too.
 	 * @return array{items:array<int,array<string,mixed>>,left_out:array<int,array{name:string,reason:string}>}
 	 */
-	public static function collect(): array {
+	public static function collect( bool $drafts = false ): array {
 		$items    = array();
 		$left_out = array();
 		$products = wc_get_products(
 			array(
 				'limit'   => self::LIMIT,
-				'status'  => array( 'publish', 'draft', 'private' ),
+				'status'  => $drafts ? array( 'publish', 'draft', 'private' ) : array( 'publish' ),
 				'orderby' => 'ID',
 				'order'   => 'ASC',
 			)
@@ -261,11 +280,13 @@ final class Woo_Import {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'horseman' ), 403 );
 		}
 		check_admin_referer( 'horseman_woo_import' );
-		$run  = isset( $_POST['horseman_run'] );
-		$data = self::collect();
-		$res  = self::send( $data['items'], ! $run );
-		$note = array(
+		$run    = isset( $_POST['horseman_run'] );
+		$drafts = isset( $_POST['horseman_drafts'] );
+		$data   = self::collect( $drafts );
+		$res    = self::send( $data['items'], ! $run );
+		$note   = array(
 			'run'      => $run,
+			'drafts'   => $drafts,
 			'left_out' => $data['left_out'],
 		);
 		if ( is_wp_error( $res ) ) {
@@ -353,7 +374,9 @@ final class Woo_Import {
 		if ( $note ) {
 			delete_transient( 'horseman_woo_import_' . get_current_user_id() );
 		}
-		$count    = array_sum( array_map( 'intval', (array) wp_count_posts( 'product' ) ) ) - (int) ( wp_count_posts( 'product' )->trash ?? 0 ) - (int) ( wp_count_posts( 'product' )->{'auto-draft'} ?? 0 );
+		$counts   = wp_count_posts( 'product' );
+		$count    = (int) ( $counts->publish ?? 0 );
+		$hidden   = (int) ( $counts->draft ?? 0 ) + (int) ( $counts->private ?? 0 );
 		$left_out = array_merge(
 			(array) ( $note['left_out'] ?? array() ),
 			array_map(
@@ -389,6 +412,9 @@ final class Woo_Import {
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-block:1rem">
 					<input type="hidden" name="action" value="horseman_woo_import">
 					<input type="hidden" name="horseman_run" value="1">
+					<?php if ( ! empty( $note['drafts'] ) ) : ?>
+						<input type="hidden" name="horseman_drafts" value="1">
+					<?php endif; ?>
 					<?php wp_nonce_field( 'horseman_woo_import' ); ?>
 					<?php submit_button( sprintf( /* translators: %d: number of products */ __( 'Import %d products', 'horseman' ), count( (array) $note['products'] ) ), 'primary', 'submit', false ); ?>
 				</form>
@@ -405,11 +431,12 @@ final class Woo_Import {
 
 			<?php if ( ! $note || ! empty( $note['run'] ) || ! empty( $note['error'] ) ) : ?>
 				<h2><?php esc_html_e( 'What comes over', 'horseman' ); ?></h2>
-				<p><?php esc_html_e( 'Simple and variable products, variations, regular and sale prices, SKUs, stock, the first category (as a collection), descriptions and photos. Drafts come over hidden. Photos stay in this site\'s media library. Running it again updates the same products and never makes duplicates.', 'horseman' ); ?></p>
-				<p><?php echo esc_html( sprintf( /* translators: %d: number of products */ __( 'This site has %d WooCommerce products. Up to 1,000 are read at a time.', 'horseman' ), max( 0, $count ) ) ); ?></p>
+				<p><?php esc_html_e( 'Simple and variable products, variations, regular and sale prices, SKUs, stock, the first category (as a collection), descriptions and photos. Published products only, unless you tick the box below. Photos stay in this site\'s media library. Running it again updates the same products and never makes duplicates.', 'horseman' ); ?></p>
+				<p><?php echo esc_html( sprintf( /* translators: 1: published products, 2: drafts and private products */ __( 'This site has %1$d published WooCommerce products and %2$d drafts or private ones. Up to 1,000 are read at a time.', 'horseman' ), $count, $hidden ) ); ?></p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="horseman_woo_import">
 					<?php wp_nonce_field( 'horseman_woo_import' ); ?>
+					<p><label><input type="checkbox" name="horseman_drafts" value="1"> <?php esc_html_e( 'Also bring over drafts and private products. They stay hidden in Horseman.', 'horseman' ); ?></label></p>
 					<?php submit_button( __( 'Check my products', 'horseman' ), 'primary', 'submit', false ); ?>
 				</form>
 			<?php endif; ?>

@@ -4,7 +4,7 @@ Tags: ecommerce, checkout, multi-currency, paystack, stripe
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.4.6
+Stable tag: 0.4.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,9 @@ Yes. Set the --horseman-accent, --horseman-text, --horseman-line and --horseman-
 All JavaScript and CSS in this plugin ship unminified, with no build step. Source: https://github.com/pbaptiste1804/horseman-wp
 
 == Changelog ==
+
+= 0.4.7 =
+* Import from WooCommerce: published products only, with a box to tick for drafts and private products. Variations whose option value is spelled differently from the product's (such as "Kinky Curly" and "Kinky curly") now come over instead of being left out.
 
 = 0.4.6 =
 * Import from WooCommerce: a new screen under Horseman copies your WooCommerce products, variations, prices, stock and photos into your Horseman store. You see what will be imported before anything is saved, WooCommerce is never changed, and running it again updates instead of duplicating.
